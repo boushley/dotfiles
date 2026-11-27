@@ -85,13 +85,18 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
 Goal: save state before closing a session so the next re-entry is effortless.
 
 1. Identify the project (create `Status/<project>.md` from `Status/_template.md` if it is a new active project).
-2. Update `Status/<project>.md`:
+2. If the session produced durable technical decisions for a code repo, update the repo's `AGENTS.md` or `docs/` so technical truth stays next to the code.
+3. Commit and push any outstanding local repo work (when working in a local git repo):
+   - Inspect `git status` and the current branch (avoid staging secrets, credentials, or unrelated untracked files).
+   - **Branch choice:** If on the repo's default branch (e.g. `main`/`master`) and the work is clearly incomplete or non-functional (broken build/tests, partial implementation, rough WIP), create and switch to a descriptive branch before committing. Otherwise, commit directly to the active branch.
+   - Commit any outstanding local changes with a clear message (and include any already-committed unpushed work in the push).
+   - **Remote choice:** Inspect `git remote -v` and prefer the Forgejo server remote (`forgejo.boushley.cc`) if one exists; otherwise push to the GitHub remote (`github.com`). Push the active branch (setting upstream with `-u` for new branches). If no remote is configured, note that in the wrap-up summary.
+4. Update `Status/<project>.md`:
    - `last_touched`: today's date (`YYYY-MM-DD`).
-   - `## Where We Left Off`: 2–4 crisp sentences on current state and what just changed.
+   - `## Where We Left Off`: 2–4 crisp sentences on current state, what just changed, and the pushed branch/remote if work landed on a non-default branch.
    - `## Ready to Pick Up`: refresh concrete **Low energy**, **Agent-delegatable**, and **Deep focus** next steps.
    - `## Open Questions / Decisions`: add or resolve checkboxes.
-3. If the session produced durable technical decisions for a code repo, update the repo's `AGENTS.md` or `docs/` too so technical truth stays next to the code.
-4. If the session leaves a decision or review waiting on the user, add a concise `P1` item to `Attention.md`.
+5. If the session leaves a decision or review waiting on the user, add a concise `P1` item to `Attention.md`.
 
 ---
 
