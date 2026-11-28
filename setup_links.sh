@@ -15,7 +15,6 @@ files_to_link=(
     ["$HOME/dotfiles/vim/vim"]="$HOME/.vim"
     ["$HOME/dotfiles/vim/vimrc"]="$HOME/.vimrc"
     ["$HOME/dotfiles/elixir/iex.exs"]="$HOME/.iex.exs"
-    ["$HOME/dotfiles/agent-skills"]="$HOME/.agents/skills"
 )
 
 # Create symlinks
@@ -31,6 +30,45 @@ for source in ${(k)files_to_link}; do
     fi
     
     ln -s "$source" "$target"
+done
+
+# Link agent skills per-skill so public dotfiles skills and private homelab skills coexist
+if [[ -L "$HOME/.agents/skills" ]]; then
+    echo "Replacing directory symlink $HOME/.agents/skills with per-skill symlink directory"
+    rm "$HOME/.agents/skills"
+fi
+mkdir -p "$HOME/.agents/skills"
+
+# Remove any dangling symlinks in ~/.agents/skills
+for existing in "$HOME/.agents/skills"/*(N@); do
+    if [[ ! -e "$existing" ]]; then
+        echo "Removing dangling skill symlink $existing"
+        rm "$existing"
+    fi
+done
+
+HOMELAB_REPO_DIR="$HOME/projects/homelab"
+if [[ -f "$HOME/.config/homelab/config.env" ]]; then
+    source "$HOME/.config/homelab/config.env"
+    [[ -n "${HOMELAB_REPO_PATH:-}" ]] && HOMELAB_REPO_DIR="$HOMELAB_REPO_PATH"
+fi
+
+skill_roots=("$HOME/dotfiles/agent-skills")
+[[ -d "$HOMELAB_REPO_DIR/skills" ]] && skill_roots+=("$HOMELAB_REPO_DIR/skills")
+
+for root in "${skill_roots[@]}"; do
+    for skill_dir in "$root"/*(N/); do
+        [[ -f "$skill_dir/SKILL.md" ]] || continue
+        skill_name="${skill_dir:t}"
+        target="$HOME/.agents/skills/$skill_name"
+        if [[ -L "$target" ]]; then
+            rm "$target"
+        elif [[ -e "$target" ]]; then
+            echo "Skipping skill $target since a non-symlink already exists there"
+            continue
+        fi
+        ln -s "$skill_dir" "$target"
+    done
 done
 
 # Files to create with content

@@ -68,6 +68,8 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
    - Read entries below the `---` divider.
    - Route each entry by intent:
      - Existing project note/task/status change → update `Status/<project>.md`.
+     - Homelab operational fact, host/IP/service/port change, or runbook → route via the `homelab-docs` skill into `$HOMELAB_REPO/docs/` (and sync `30 - Knowledgebase/Homelab Break-Glass.md` if recovery-critical).
+     - Physical hardware/gear purchase or component spec → update `30 - Knowledgebase/Computer Gear.md` (or its linked machine note).
      - New fuzzy/someday idea → append to `Ideas.md`.
      - Actionable request or ambiguous entry → either perform read-only investigation and report, or raise a concise item in `Attention.md`.
    - Append every processed entry to `Archive/Scratchpad-Log.md` with date and destination link (`→ [[...]]`). Never silently delete.
@@ -75,7 +77,7 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
 4. **Refresh drift & health signals (when checking projects/homelab):**
    - Flag `status: active` projects untouched for >14 days as `P2` ("keep active or park?"). Ignore `maintenance` and `parked` projects for staleness nagging.
    - When inspecting local repos on the current host, surface notable uncommitted WIP or open branches only when actionable.
-   - If homelab inspection is requested or part of a scheduled check-in, use `../homelab-reference.md` conventions (read-only) to flag unhealthy containers or issues as `P0`.
+   - If homelab inspection is requested or part of a scheduled check-in, use the `homelab-debugging` skill and `$HOMELAB_REPO/docs/architecture.md` conventions (read-only) to flag unhealthy containers or issues as `P0`.
    - Keep `Attention.md` tight and deduplicated; update existing items rather than repeating them.
 
 ---
@@ -114,7 +116,7 @@ Goal: create or review the larger motivation, goals, and roadmap behind a projec
 
 Goal: discover untracked projects across local code directories, `35 - Project Ideation/`, and homelab services so `Status/` stays complete without bloat.
 
-1. Inspect local workspace/code directories (read-only), `35 - Project Ideation/`, and—when Portainer/NPM access is available via `../homelab-reference.md`—running homelab stacks and proxy hosts.
+1. Inspect local workspace/code directories (read-only), `35 - Project Ideation/`, and—when Portainer/proxy access is available via `$HOMELAB_REPO/docs/architecture.md`—running homelab stacks and proxy hosts.
 2. Compare findings against existing `15 - Projects/Status/*.md` files.
 3. Group discoveries into active/recently touched, deployed services, and dormant/ideation-only.
 4. Present the proposed list to the user before creating a large batch of new `Status/` files, or create them directly when explicitly requested.
