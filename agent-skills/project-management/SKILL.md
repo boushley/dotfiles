@@ -2,10 +2,11 @@
 name: project-management
 description: >-
   Manage Aaron's personal projects through the agent-managed Obsidian hub under
-  15 - Projects/. Use to brief on active projects and low-energy entry points,
-  sweep Scratchpad.md and Attention.md replies, wrap up a work session into a
-  Status/*.md save state, distill or review project vision briefs, or scan local
-  repos and homelab services to seed or audit project cards.
+  15 - Projects/. Use when asked to "brief me" or "what should I work on?",
+  "sweep" or triage Scratchpad.md and Attention.md replies, "scan projects" to
+  audit local repos and homelab services against Status/ cards, or
+  "distill"/"re-anchor" a project vision brief. For ending a coding or planning
+  session ("wrap up"), use the wrap-up skill instead.
 ---
 
 # Project Management
@@ -35,11 +36,12 @@ Keep `Status/<project>.md` concise; when its backlog grows beyond ~5–7 bullets
 | --- | --- |
 | "Brief me", "what should I work on?", low-energy check-in | **Brief** |
 | "Sweep scratchpad", "triage", scheduled check-in run | **Sweep** |
-| "Wrap up", end of a coding or planning session | **Wrap-up** |
 | "Scan projects", audit repos/homelab against `Status/` | **Scan** |
 | "Distill vision", "re-anchor me on X", review motivation/roadmap | **Vision** |
 
 When a request combines modes (e.g. "sweep my scratchpad and brief me"), run **Sweep** first, then **Brief**.
+
+For ending a coding or planning session (**"wrap up"**), use the `wrap-up` skill—it handles repo hygiene, git commit/push, and saving state back into `Status/<project>.md` and `Attention.md`.
 
 ---
 
@@ -79,26 +81,6 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
    - When inspecting local repos on the current host, surface notable uncommitted WIP or open branches only when actionable.
    - If homelab inspection is requested or part of a scheduled check-in, use the `homelab-debugging` skill and `$HOMELAB_REPO/docs/architecture.md` conventions (read-only) to flag unhealthy containers or issues as `P0`.
    - Keep `Attention.md` tight and deduplicated; update existing items rather than repeating them.
-
----
-
-## Mode: Wrap-up
-
-Goal: save state before closing a session so the next re-entry is effortless.
-
-1. Identify the project (create `Status/<project>.md` from `Status/_template.md` if it is a new active project).
-2. If the session produced durable technical decisions for a code repo, update the repo's `AGENTS.md` or `docs/` so technical truth stays next to the code. If a proposal under `docs/proposals/` is now implemented or complete, mark its status as implemented and move it to `docs/archive/` (updating any intra-repo references) so `docs/proposals/` stays reserved for active proposals.
-3. Commit and push any outstanding local repo work (when working in a local git repo):
-   - Inspect `git status` and the current branch (avoid staging secrets, credentials, or unrelated untracked files).
-   - **Branch choice:** If on the repo's default branch (e.g. `main`/`master`) and the work is clearly incomplete or non-functional (broken build/tests, partial implementation, rough WIP), create and switch to a descriptive branch before committing. Otherwise, commit directly to the active branch.
-   - Commit any outstanding local changes with a clear message (and include any already-committed unpushed work in the push).
-   - **Remote choice:** Inspect `git remote -v` and prefer the Forgejo server remote (`forgejo.boushley.cc`) if one exists; otherwise push to the GitHub remote (`github.com`). Push the active branch (setting upstream with `-u` for new branches). If no remote is configured, note that in the wrap-up summary.
-4. Update `Status/<project>.md`:
-   - `last_touched`: today's date (`YYYY-MM-DD`).
-   - `## Where We Left Off`: 2–4 crisp sentences on current state, what just changed, and the pushed branch/remote if work landed on a non-default branch.
-   - `## Ready to Pick Up`: refresh concrete **Low energy**, **Agent-delegatable**, and **Deep focus** next steps.
-   - `## Open Questions / Decisions`: add or resolve checkboxes.
-5. If the session leaves a decision or review waiting on the user, add a concise `P1` item to `Attention.md`.
 
 ---
 
