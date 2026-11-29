@@ -87,7 +87,7 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
 Goal: save state before closing a session so the next re-entry is effortless.
 
 1. Identify the project (create `Status/<project>.md` from `Status/_template.md` if it is a new active project).
-2. If the session produced durable technical decisions for a code repo, update the repo's `AGENTS.md` or `docs/` so technical truth stays next to the code.
+2. If the session produced durable technical decisions for a code repo, update the repo's `AGENTS.md` or `docs/` so technical truth stays next to the code. If a proposal under `docs/proposals/` is now implemented or complete, mark its status as implemented and move it to `docs/archive/` (updating any intra-repo references) so `docs/proposals/` stays reserved for active proposals.
 3. Commit and push any outstanding local repo work (when working in a local git repo):
    - Inspect `git status` and the current branch (avoid staging secrets, credentials, or unrelated untracked files).
    - **Branch choice:** If on the repo's default branch (e.g. `main`/`master`) and the work is clearly incomplete or non-functional (broken build/tests, partial implementation, rough WIP), create and switch to a descriptive branch before committing. Otherwise, commit directly to the active branch.
