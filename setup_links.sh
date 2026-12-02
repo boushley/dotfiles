@@ -3,6 +3,24 @@
 mkdir -p $HOME/.config
 mkdir -p $HOME/.agents
 
+# Link target to source unless something already exists there; existing links are never repointed
+link_if_absent() {
+    local source="$1" target="$2"
+
+    if [[ -L "$target" ]]; then
+        local current="$(readlink "$target")"
+        if [[ "$current" != "$source" ]]; then
+            echo "Warning: leaving $target pointing to $current instead of $source"
+        fi
+        return
+    elif [[ -e "$target" ]]; then
+        echo "Skipping $target since a file already exists there"
+        return
+    fi
+
+    ln -s "$source" "$target"
+}
+
 # Files to symlink (source => target)
 typeset -A files_to_link
 files_to_link=(
@@ -19,17 +37,7 @@ files_to_link=(
 
 # Create symlinks
 for source in ${(k)files_to_link}; do
-    target="${files_to_link[$source]}"
-    
-    if [[ -L "$target" ]]; then
-        echo "Removing symlink at $target"
-        rm "$target"
-    elif [[ -e "$target" ]]; then
-        echo "Skipping $target since a file already exists there"
-        continue
-    fi
-    
-    ln -s "$source" "$target"
+    link_if_absent "$source" "${files_to_link[$source]}"
 done
 
 # Link agent skills per-skill so public dotfiles skills and private homelab skills coexist
@@ -59,15 +67,7 @@ skill_roots=("$HOME/dotfiles/agent-skills")
 for root in "${skill_roots[@]}"; do
     for skill_dir in "$root"/*(N/); do
         [[ -f "$skill_dir/SKILL.md" ]] || continue
-        skill_name="${skill_dir:t}"
-        target="$HOME/.agents/skills/$skill_name"
-        if [[ -L "$target" ]]; then
-            rm "$target"
-        elif [[ -e "$target" ]]; then
-            echo "Skipping skill $target since a non-symlink already exists there"
-            continue
-        fi
-        ln -s "$skill_dir" "$target"
+        link_if_absent "$skill_dir" "$HOME/.agents/skills/${skill_dir:t}"
     done
 done
 
