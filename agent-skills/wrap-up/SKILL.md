@@ -49,13 +49,17 @@ Before modifying vault files, read `$VAULT/AGENTS.md` and `$VAULT/97 - Metadata/
 
 ### Update Project State
 
-1. **Identify the project:** Match the current repo/session to `$VAULT/15 - Projects/Status/<project>.md` (create it from `Status/_template.md` if it is a new active project).
-2. **Update `Status/<project>.md`:**
+1. **Identify the project:** Match the current repo/session to `$VAULT/15 - Projects/Status/<project>.md` (create it from `$VAULT/97 - Metadata/agents/templates/project-status.md` if it is a new active project).
+2. **Update `Status/<project>.md`** (following the exact style rules and examples in `$VAULT/97 - Metadata/agents/project-management.md`):
    - `last_touched`: today's date (`YYYY-MM-DD`).
-   - `## Where We Left Off`: 2–4 crisp sentences on current state, what just changed, and the pushed branch/remote if work landed on a non-default branch.
-   - `## Ready to Pick Up`: refresh concrete **Low energy**, **Agent-delegatable**, and **Deep focus** next steps.
-   - `## Open Questions / Decisions`: add or resolve checkboxes.
-   - Keep `Status/<project>.md` concise (~30–50 lines); when its backlog grows beyond ~5–7 bullets, offer to graduate larger epics into its linked `vision` note or repo `docs/`.
+   - `## Where We Left Off`:
+     - Start with `*YYYY-MM-DD*` for the active day. If that date is already today, keep today's earlier line(s) and add one short bullet/line for this session; if today is a new day, replace the section with today's date and today's work.
+     - Keep each line brief and outcome-level (~10–25 words, plain English). Never re-describe what the project is or dump ports, systemd units, test counts, code internals, or raw commit SHAs.
+     - Link change phrases to the pushed Forgejo/GitHub web URL derived from `git remote -v`: link the PR if combined on a PR, a single `/commit/<sha>`, `/compare/<before>...<after>` when one logical piece of work spans multiple commits, separate links for separate logical changes or cross-repo changes (e.g., app + `homelab`), or the branch URL if unfinished WIP on a non-default branch.
+   - `## Ready to Pick Up`: refresh short, plain-English **Low energy**, **Agent-delegatable**, and **Deep focus** next steps (avoid code internals/flags/paths unless essential to act).
+   - `## Open Questions / Decisions`: keep **only open** `- [ ]` items; once resolved, record durable decisions in repo `docs/`/`AGENTS.md` or `vision` and remove the item rather than leaving `[x]` history.
+   - `## Backlog / Captured Notes`: upcoming ideas/notes only—never append dated changelog entries duplicating `Where We Left Off`.
+   - Keep `Status/<project>.md` tight (~20–35 lines); when its backlog grows beyond ~5–7 bullets, offer to graduate larger epics into its linked `vision` note or repo `docs/`.
 3. **Update `Attention.md` if blocked on Aaron:**
    - If the session leaves a decision, review, or approval waiting on the user, add a concise `P1` item to `$VAULT/15 - Projects/Attention.md`.
    - If the session resolved an existing open item in `Attention.md`, remove or update it cleanly.

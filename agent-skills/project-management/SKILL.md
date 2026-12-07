@@ -24,7 +24,7 @@ Before modifying vault files, read `$VAULT/AGENTS.md` and `$VAULT/97 - Metadata/
 
 ## Three-Layer Project Context
 
-- **Cockpit (`15 - Projects/Status/<project>.md`):** Short (~30–50 lines), high-churn save state for cold re-entry and next steps.
+- **Cockpit (`15 - Projects/Status/<project>.md`):** Short (~20–35 lines), plain-English save state (latest day's linked outcomes, crisp next steps, open decisions only—no project recaps, raw SHAs, or code internals; see `$VAULT/97 - Metadata/agents/project-management.md`).
 - **Vision & Big Backlog (`35 - Project Ideation/<Project>.md` or repo `docs/vision.md`):** Low-churn motivation, goals, and larger future epics, linked via `vision:` in frontmatter.
 - **Technical Specs (`<repo>/docs/` & `<repo>/AGENTS.md`):** Code-coupled architecture, specs, and implementation details, linked via `repo:` and `docs:`.
 
@@ -65,7 +65,7 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
 1. **Sync-conflict guard:** If running unattended/scheduled, check `mtime` on `Scratchpad.md` and `Attention.md`. Skip modifying either file if edited within the last 15 minutes.
 2. **Process inline replies in `Attention.md`:**
    - Look for `> reply:` lines or checked option boxes under open check-in items.
-   - Apply the decision to the relevant `Status/<project>.md` (and update `last_touched`), execute any clearly authorized lightweight follow-up, and remove the resolved item from `Attention.md`.
+   - Apply the decision to the relevant `Status/<project>.md` (updating `last_touched` and removing any resolved `- [ ]` decision once captured in repo `docs/` or `vision`), execute any clearly authorized lightweight follow-up, and remove the resolved item from `Attention.md`.
 3. **Triage `Scratchpad.md`:**
    - Read entries below the `---` divider.
    - Route each entry by intent:
@@ -74,7 +74,7 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
      - Physical hardware/gear purchase or component spec → update `30 - Knowledgebase/Computer Gear.md` (or its linked machine note).
      - New fuzzy/someday idea → append to `Ideas.md`.
      - Actionable request or ambiguous entry → either perform read-only investigation and report, or raise a concise item in `Attention.md`.
-   - Append every processed entry to `Archive/Scratchpad-Log.md` with date and destination link (`→ [[...]]`). Never silently delete.
+   - Append every processed entry to `96 - Archive/Project Status/Scratchpad-Log.md` with date and destination link (`→ [[...]]`). Never silently delete.
    - Remove processed entries from `Scratchpad.md` and note a short receipt under `## Recently Filed` in `Attention.md`.
 4. **Refresh drift & health signals (when checking projects/homelab):**
    - Flag `status: active` projects untouched for >14 days as `P2` ("keep active or park?"). Ignore `maintenance` and `parked` projects for staleness nagging.
@@ -101,4 +101,4 @@ Goal: discover untracked projects across local code directories, `35 - Project I
 1. Inspect local workspace/code directories (read-only), `35 - Project Ideation/`, and—when Portainer/proxy access is available via `$HOMELAB_REPO/docs/architecture.md`—running homelab stacks and proxy hosts.
 2. Compare findings against existing `15 - Projects/Status/*.md` files.
 3. Group discoveries into active/recently touched, deployed services, and dormant/ideation-only.
-4. Present the proposed list to the user before creating a large batch of new `Status/` files, or create them directly when explicitly requested.
+4. Present the proposed list to the user before creating a large batch of new `Status/` files (using `$VAULT/97 - Metadata/agents/templates/project-status.md`), or create them directly when explicitly requested. Archive retired or folded project cards to `$VAULT/96 - Archive/Project Status/`.
