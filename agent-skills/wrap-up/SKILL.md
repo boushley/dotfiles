@@ -5,18 +5,18 @@ description: >-
   "let's wrap up", or includes wrapping up as part of a sentence or multi-step
   request (e.g., "update that document with feedback and then wrap up"), or
   asks to end a coding/planning session or save state—in any repo or thread,
-  even if Obsidian or project management is not mentioned. After finishing any
-  preceding work in the message, runs repo hygiene (docs and AGENTS.md updates,
-  archiving completed proposals, branching/committing/pushing to Forgejo or
-  GitHub) and saves project state into the Obsidian hub (15 - Projects/Status/
-  and Attention.md using project-management conventions).
+  even if Command and Control or project management is not mentioned. After
+  finishing any preceding work in the message, runs repo hygiene (docs and
+  AGENTS.md updates, archiving completed proposals, branching/committing/pushing
+  to Forgejo or GitHub) and reports structured project state into Command and
+  Control (cc.boushley.cc) via MCP.
 ---
 
 # Session Wrap-Up
 
-Goal: leave the repo clean and pushed, and save project state in Obsidian so the next re-entry is effortless.
+Goal: leave the repo clean and pushed, and report structured project state into Command and Control (`https://cc.boushley.cc`) so the next re-entry is effortless.
 
-If the user's request includes other work before wrapping up (e.g., *"update that document with feedback and then wrap up"*), complete that work first so those changes are included in the repo hygiene, commit/push, and save-state updates below.
+If the user's request includes other work before wrapping up (e.g., *"update that document with feedback and then wrap up"*), complete that work first so those changes are included in the repo hygiene, commit/push, and status-report updates below.
 
 ---
 
@@ -34,35 +34,47 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 
 ---
 
-## 2. Project Management Save-State (Obsidian Hub)
+## 2. Project Status Report (Command and Control MCP)
 
-### Resolve the Vault Root (Cross-Machine)
+Command and Control (`https://cc.boushley.cc`) is the canonical home for structured project status, next steps, run history, and attention items. Do **not** edit Obsidian `15 - Projects/` cockpit files during wrap-up (Obsidian stays focused on ideation/vision notes linked via `visionRef`).
 
-Resolve `$VAULT` in this order:
+### Identify & Inspect the Project
 
-1. Environment variable `OBSIDIAN_VAULT_PATH` if set and existing.
-2. Machine-local config file `~/.config/project-management/config.env` (`OBSIDIAN_VAULT_PATH=...`).
-3. Fallback discovery: check `~/data/obsidian/brain`, `~/Documents`, `~/Obsidian`, and `~/Library/Mobile Documents/iCloud~md~obsidian/Documents` for a directory containing `15 - Projects/Attention.md` and `97 - Metadata/agents/project-management.md`.
-4. If still unresolved, ask the user once for the vault path and save it to `~/.config/project-management/config.env`.
+1. **Match the project:** Call `cc_get_project` with the expected slug (or `cc_list_projects` to find it by `repoPath`/`repoUrl`/name).
+   - `cc_get_project` returns the current `summary`, `lastTouchedAt`, `nextSteps`, `backlogNotes`, and active `attention` items.
+2. **Register if new:** If the session is in a new active project (real code, deployed service, or explicit intent to track) that does not exist yet, create it with `cc_create_project` (`slug`, `name`, `status`, `primaryHostId`, `repoPath`, `repoUrl`, `docsPath`, `visionRef`, `appUrl`, `portainerStack`, `homelabHost`).
+3. **Sync changed metadata (if any):** If static project metadata changed (`repoUrl`, `repoPath`, `docsPath`, `appUrl`, `portainerStack`, `visionRef`, `homelabHost`, `hostRepoPaths`), call `cc_update_project`.
 
-Before modifying vault files, read `$VAULT/AGENTS.md` and `$VAULT/97 - Metadata/agents/project-management.md` and follow their change-authority rules, safety rails, and three-layer project context (`Status/` cockpit vs. `vision` vs. repo `docs/`).
+### Report Session Outcome Atomically (`cc_report_run`)
 
-### Update Project State
+Call `cc_report_run` to log the session run, refresh the project save state, and update attention items in one atomic call:
 
-1. **Identify the project:** Match the current repo/session to `$VAULT/15 - Projects/Status/<project>.md` (create it from `$VAULT/97 - Metadata/agents/templates/project-status.md` if it is a new active project).
-2. **Update `Status/<project>.md`** (following the exact style rules and examples in `$VAULT/97 - Metadata/agents/project-management.md`):
-   - `last_touched`: today's date (`YYYY-MM-DD`).
-   - `## Where We Left Off`:
-     - Start with `*YYYY-MM-DD*` for the active day. If that date is already today, keep today's earlier line(s) and add one short bullet/line for this session; if today is a new day, replace the section with today's date and today's work.
-     - Keep each line brief and outcome-level (~10–25 words, plain English). Never re-describe what the project is or dump ports, systemd units, test counts, code internals, or raw commit SHAs.
-     - Link change phrases to the pushed Forgejo/GitHub web URL derived from `git remote -v`: link the PR if combined on a PR, a single `/commit/<sha>`, `/compare/<before>...<after>` when one logical piece of work spans multiple commits, separate links for separate logical changes or cross-repo changes (e.g., app + `homelab`), or the branch URL if unfinished WIP on a non-default branch.
-   - `## Ready to Pick Up`: refresh short, plain-English **Low energy**, **Agent-delegatable**, and **Deep focus** next steps (avoid code internals/flags/paths unless essential to act).
-   - `## Open Questions / Decisions`: keep **only open** `- [ ]` items; once resolved, record durable decisions in repo `docs/`/`AGENTS.md` or `vision` and remove the item rather than leaving `[x]` history.
-   - `## Backlog / Captured Notes`: upcoming ideas/notes only—never append dated changelog entries duplicating `Where We Left Off`.
-   - Keep `Status/<project>.md` tight (~20–35 lines); when its backlog grows beyond ~5–7 bullets, offer to graduate larger epics into its linked `vision` note or repo `docs/`.
-3. **Update `Attention.md` if blocked on Aaron:**
-   - If the session leaves a decision, review, or approval waiting on the user, add a concise `P1` item to `$VAULT/15 - Projects/Attention.md`.
-   - If the session resolved an existing open item in `Attention.md`, remove or update it cleanly.
+- **`projectId`:** Matched project slug.
+- **`hostId`:** Current machine (`beefy` or `macbook`, if applicable).
+- **`status`:** `completed` (or `waiting_input` / `failed` if blocked or broken).
+- **`title`:** Short 3–7 word session title.
+- **`summary`:** One concise, outcome-level line for **this session** (~10–25 words, plain English). Never re-describe what the project is or dump ports, systemd units, test counts, code internals, or bare commit SHAs.
+  - Link change phrases to the pushed Forgejo/GitHub web URL derived from `git remote -v`:
+    - Combined on a PR → link the PR (`.../pulls/<n>` on Forgejo, `.../pull/<n>` on GitHub).
+    - Single commit → link the commit (`.../commit/<sha>`).
+    - Multiple commits for one logical change → link the compare range (`.../compare/<before>...<after>`).
+    - Separate logical or cross-repo changes (e.g., app + `homelab`) → use separate linked phrases.
+    - Unfinished WIP on a non-default branch → link the branch (`.../src/branch/<branch>` on Forgejo, `.../tree/<branch>` on GitHub) and note it is WIP.
+- **`projectSummary`:** Refreshed "Where We Left Off" save state for the project:
+  - If `project.lastTouchedAt` is already today (local date), keep today's earlier bullet(s) and add one short bullet for this session (leading `- ` per bullet).
+  - If today is a new day, replace `projectSummary` with today's outcome line(s).
+  - Follow the same plain-English, linked-phrase style as `summary`.
+- **`projectStatus`** *(optional)*: Update only if the project's lifecycle status changed (`active`, `maintenance`, `waiting`, `parked`, `archived`).
+- **`nextSteps`:** Refresh crisp, plain-English next steps across `low_energy`, `agent_delegatable`, and `deep_focus` (avoid code internals/flags/paths unless essential to act; include `suggestedPrompt` on `agent_delegatable` steps when a concrete T3 dispatch prompt is useful).
+- **`backlogNotes`:** Upcoming ideas or captured notes only—keep tight (~5–7 items max; never append dated changelog entries duplicating `projectSummary`). If a backlog grows beyond ~5–7 bullets, offer to graduate larger epics into the linked `visionRef` note or repo `docs/`.
+- **`raiseAttention`** *(when blocked on Aaron)*: If the session leaves a decision, review, or approval waiting on the user, include a concise `p1` (or `p0` if live/broken) attention item with `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
+- **`resolveAttention`** *(when clearing open items)*: If the session resolved any active attention item(s) returned by `cc_get_project`, pass `[{ id, status: "resolved", resolutionNote }]`.
+
+### If Command and Control MCP Is Unavailable
+
+If no `cc_*` MCP tools are attached in the current harness (for example, on an unconfigured host):
+- If `CC_API_TOKEN` is set in the environment (or readable from `/home/boushley/data/command-and-control/api-token`), you may POST the same report payload directly to `https://cc.boushley.cc/api/agent/report` with `Authorization: Bearer $CC_API_TOKEN`.
+- Otherwise, do **not** silently fall back to editing Obsidian `15 - Projects/`—note clearly in the wrap-up summary that Command and Control MCP wasn't available on this host so the status report was skipped.
 
 ---
 
@@ -70,4 +82,4 @@ Before modifying vault files, read `$VAULT/AGENTS.md` and `$VAULT/97 - Metadata/
 
 Report concisely:
 - Repo updates (docs/archived proposals, commit, branch, and remote pushed—or note if no repo/remote applied).
-- Updated `Status/<project>.md` save state and any `Attention.md` item added or cleared.
+- Command and Control report logged (`cc_report_run`), updated project save state/next steps, and any attention items raised or resolved.
