@@ -60,6 +60,21 @@ fi
 skill_roots=("$HOME/dotfiles/agent-skills")
 [[ -d "$HOMELAB_REPO_DIR/skills" ]] && skill_roots+=("$HOMELAB_REPO_DIR/skills")
 
+# Skills excluded from linking across all providers.
+# Optional machine-local excludes can be added one per line in ~/.config/agent-skills-exclude
+# (blank lines and # comments are ignored).
+excluded_skills=(
+    "unslop"
+)
+if [[ -f "$HOME/.config/agent-skills-exclude" ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%%#*}"
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line%"${line##*[![:space:]]}"}"
+        [[ -n "$line" ]] && excluded_skills+=("$line")
+    done < "$HOME/.config/agent-skills-exclude"
+fi
+
 for target_dir in "${skill_targets[@]}"; do
     if [[ -L "$target_dir" ]]; then
         echo "Replacing directory symlink $target_dir with per-skill symlink directory"
@@ -78,7 +93,16 @@ for target_dir in "${skill_targets[@]}"; do
     for root in "${skill_roots[@]}"; do
         for skill_dir in "$root"/*(N/); do
             [[ -f "$skill_dir/SKILL.md" ]] || continue
-            link_if_absent "$skill_dir" "$target_dir/${skill_dir:t}"
+            skill_name="${skill_dir:t}"
+            target_link="$target_dir/$skill_name"
+            if (( ${excluded_skills[(Ie)$skill_name]} )); then
+                if [[ -L "$target_link" && "$(readlink "$target_link")" == "$skill_dir" ]]; then
+                    echo "Removing excluded skill symlink $target_link"
+                    rm "$target_link"
+                fi
+                continue
+            fi
+            link_if_absent "$skill_dir" "$target_link"
         done
     done
 done
