@@ -8,9 +8,9 @@ description: >-
 
 # Session Wrap-Up
 
-Goal: leave the repo clean and pushed, and report structured project state into Command and Control (`https://cc.boushley.cc`) so the next re-entry is effortless.
+Goal: leave the repo clean and pushed, ensure homelab services are deployed when applicable, and report structured project state into Command and Control (`https://cc.boushley.cc`) so the next re-entry is effortless.
 
-If the user's request includes other work before wrapping up (e.g., *"update that document with feedback and then wrap up"*), complete that work first so those changes are included in the repo hygiene, commit/push, and status-report updates below.
+If the user's request includes other work before wrapping up (e.g., *"update that document with feedback and then wrap up"*), complete that work first so those changes are included in the repo hygiene, commit/push, homelab deployment, and status-report updates below.
 
 ---
 
@@ -44,7 +44,35 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 
 ---
 
-## 2. Project Status Report (Command and Control MCP)
+## 2. Homelab Deployment Check (When Working on a Homelab Service)
+
+When finishing work on a homelab service, assume Aaron wants it deployed live unless there is a clear reason not to.
+
+1. **Determine whether the project is part of the homelab:**
+   - Check repo signals (`scripts/publish.sh`, `deploy/*.service`, deployment notes in `AGENTS.md` / `docs/`, or being in `$HOMELAB_REPO`), Command and Control metadata (`portainerStack`, `homelabHost`, or a `*.boushley.cc` / `mcp.taild6981.ts.net` `appUrl` via `cc_get_project`), or `$HOMELAB_REPO/docs/services.md` / `$HOMELAB_REPO/proxy/routes.json`.
+   - If the project is not part of the homelab, skip this section.
+2. **Decide whether to deploy now:**
+   - **Deploy by default** whenever completed, runtime-affecting changes (application code, Dockerfile/Compose, runtime config, systemd unit, Caddy routes, or homelab infra) landed on the default branch and have not already been deployed and verified at the current commit. Wrapping up a homelab project is implicit authorization for routine redeployment of an existing service.
+   - **Skip deployment (and state why in the summary) only when:**
+     - The user explicitly asked to hold off (e.g., *"wrap up, don't deploy yet"*).
+     - The current landed commit was already deployed and verified during this session.
+     - Changes are strictly non-runtime (e.g., docs, `AGENTS.md`, proposals, or tests that do not affect the deployed artifact—if unsure, deploy).
+     - Work is incomplete/WIP or blocked from landing on the default branch—never deploy broken WIP to a live homelab service.
+     - The service has **never been deployed yet** (no existing Portainer stack, systemd unit, or proxy route): do not invent ports, create new stacks, or expose routes during wrap-up; note that initial deployment via `homelab-setup` is still needed.
+     - The current machine lacks deployment access (no Docker/Portainer/SSH access to the target host): note this clearly and record a next step in Command and Control.
+3. **Deploy using the project's established mechanism:**
+   - Follow deployment instructions in the repo's `AGENTS.md` / `docs/` and `$HOMELAB_REPO/docs/architecture.md`:
+     - **Portainer-managed container apps:** Run `./scripts/publish.sh` (builds for target arch, pushes `:latest` to `registry.boushley.cc`, triggers the Portainer webhook, and checks readiness). If the repo's Compose file changed, compare against the live Portainer stack definition before updating the stack through Portainer so intentional UI edits are preserved.
+     - **Systemd `--user` services on Beefy** (e.g., `curiosity-reader`): Confirm the target checkout the unit runs from was fast-forwarded cleanly in Section 1 (if it was dirty and could not sync, do **not** restart stale code—report the blocker). Run any required build/install step, `systemctl --user daemon-reload` if unit files changed, and `systemctl --user restart <unit>`.
+     - **Homelab infra repo (`$HOMELAB_REPO`):** Apply `proxy/routes.json` updates via `./scripts/apply-proxy.sh` (still require explicit user approval before changing `"access": "public"` or pfSense/Route 53 settings), or update changed stack Compose definitions via Portainer when routine/authorized.
+     - **Safety guardrails:** Never delete persistent data, run destructive migrations, or change public network exposure without explicit user approval.
+4. **Verify the new build is live and healthy:**
+   - Confirm the updated build/service is actually running and healthy—a webhook `200` or an already-healthy old container is not proof of deployment. Check the readiness/health endpoint (`appUrl` or host port), container image ID/restart time (via `scripts/publish.sh`, Docker, or Portainer API), or `systemctl --user is-active` and recent logs for systemd services.
+   - If deployment or verification fails, diagnose briefly (following `homelab-debugging` conventions) and fix if straightforward; otherwise stop, report the failure clearly, and reflect it in Command and Control (`status: "failed"` or `"waiting_input"`, plus a `p0`/`p1` `raiseAttention` item if the live service is impacted).
+
+---
+
+## 3. Project Status Report (Command and Control MCP)
 
 Command and Control (`https://cc.boushley.cc`) is the canonical home for structured project status, next steps, run history, and attention items. Do **not** edit Obsidian `15 - Projects/` cockpit files during wrap-up (Obsidian stays focused on ideation/vision notes linked via `visionRef`).
 
@@ -68,7 +96,7 @@ Call `cc_report_run` to log the session run, refresh the project save state, and
 - **`hostId`:** Current machine (`beefy` or `macbook`, if applicable).
 - **`status`:** `completed` (or `waiting_input` / `failed` if blocked or broken).
 - **`title`:** Short 3–7 word session title.
-- **`summary`:** One concise, outcome-level line for **this session** (~10–25 words, plain English). Never re-describe what the project is or dump ports, systemd units, test counts, code internals, or bare commit SHAs.
+- **`summary`:** One concise, outcome-level line for **this session** (~10–25 words, plain English). Never re-describe what the project is or dump ports, systemd units, test counts, code internals, or bare commit SHAs. Mention when a homelab service was deployed live (or if deployment was skipped/blocked).
   - Link change phrases to the pushed Forgejo/GitHub web URL derived from `git remote -v`:
     - Combined on a PR → link the PR (`.../pulls/<n>` on Forgejo, `.../pull/<n>` on GitHub).
     - Single commit → link the commit (`.../commit/<sha>`).
@@ -93,8 +121,9 @@ If no `cc_*` MCP tools are attached in the current harness (for example, on an u
 
 ---
 
-## 3. Wrap-Up Summary
+## 4. Wrap-Up Summary
 
 Report concisely:
 - Repo updates (docs/archived proposals, commit, whether work landed on the default branch or was pushed to a feature branch, and remote pushed—or note if no repo/remote applied or if a merge blocker kept it on a branch).
+- Homelab deployment (when applicable): deployed and verified (service/URL), skipped (already deployed, docs-only, WIP, opted out, or initial setup not yet done), or blocked/failed (with blocker).
 - Command and Control report logged (`cc_report_run`), updated project save state/next steps, and any attention items raised or resolved.
