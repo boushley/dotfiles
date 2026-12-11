@@ -40,20 +40,16 @@ for source in ${(k)files_to_link}; do
     link_if_absent "$source" "${files_to_link[$source]}"
 done
 
-# Link agent skills per-skill so public dotfiles skills and private homelab skills coexist
-if [[ -L "$HOME/.agents/skills" ]]; then
-    echo "Replacing directory symlink $HOME/.agents/skills with per-skill symlink directory"
-    rm "$HOME/.agents/skills"
-fi
-mkdir -p "$HOME/.agents/skills"
-
-# Remove any dangling symlinks in ~/.agents/skills
-for existing in "$HOME/.agents/skills"/*(N@); do
-    if [[ ! -e "$existing" ]]; then
-        echo "Removing dangling skill symlink $existing"
-        rm "$existing"
-    fi
-done
+# Link agent skills per-skill across all provider global skill directories so public
+# dotfiles skills and private homelab skills coexist:
+# - ~/.agents/skills         (Codex, OpenCode, Cursor, etc. — Codex also reads ~/.codex/skills, so skip it to avoid duplicates)
+# - ~/.claude/skills         (Claude Code)
+# - ~/.gemini/config/skills  (Antigravity / T3 Code's Antigravity provider)
+skill_targets=(
+    "$HOME/.agents/skills"
+    "$HOME/.claude/skills"
+    "$HOME/.gemini/config/skills"
+)
 
 HOMELAB_REPO_DIR="$HOME/projects/homelab"
 if [[ -f "$HOME/.config/homelab/config.env" ]]; then
@@ -64,10 +60,26 @@ fi
 skill_roots=("$HOME/dotfiles/agent-skills")
 [[ -d "$HOMELAB_REPO_DIR/skills" ]] && skill_roots+=("$HOMELAB_REPO_DIR/skills")
 
-for root in "${skill_roots[@]}"; do
-    for skill_dir in "$root"/*(N/); do
-        [[ -f "$skill_dir/SKILL.md" ]] || continue
-        link_if_absent "$skill_dir" "$HOME/.agents/skills/${skill_dir:t}"
+for target_dir in "${skill_targets[@]}"; do
+    if [[ -L "$target_dir" ]]; then
+        echo "Replacing directory symlink $target_dir with per-skill symlink directory"
+        rm "$target_dir"
+    fi
+    mkdir -p "$target_dir"
+
+    # Remove any dangling symlinks in the target skills directory
+    for existing in "$target_dir"/*(N@); do
+        if [[ ! -e "$existing" ]]; then
+            echo "Removing dangling skill symlink $existing"
+            rm "$existing"
+        fi
+    done
+
+    for root in "${skill_roots[@]}"; do
+        for skill_dir in "$root"/*(N/); do
+            [[ -f "$skill_dir/SKILL.md" ]] || continue
+            link_if_absent "$skill_dir" "$target_dir/${skill_dir:t}"
+        done
     done
 done
 
