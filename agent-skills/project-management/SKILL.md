@@ -72,7 +72,7 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
      - Existing project note/task/status change → update `Status/<project>.md`.
      - Homelab operational fact, host/IP/service/port change, or runbook → route via the `homelab-docs` skill into `$HOMELAB_REPO/docs/` (and sync `30 - Knowledgebase/Homelab Break-Glass.md` if recovery-critical).
      - Physical hardware/gear purchase or component spec → update `30 - Knowledgebase/Computer Gear.md` (or its linked machine note).
-     - New fuzzy/someday idea → append to `Ideas.md`.
+     - New fuzzy/someday idea → append to `10 - Focus/Project Ideas.md` (under `# Raw Ideas`).
      - Actionable request or ambiguous entry → either perform read-only investigation and report, or raise a concise item in `Attention.md`.
    - Append every processed entry to `96 - Archive/Project Status/Scratchpad-Log.md` with date and destination link (`→ [[...]]`). Never silently delete.
    - Remove processed entries from `Scratchpad.md` and note a short receipt under `## Recently Filed` in `Attention.md`.
