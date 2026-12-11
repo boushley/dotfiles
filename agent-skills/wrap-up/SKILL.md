@@ -3,14 +3,7 @@ name: wrap-up
 description: >-
   ALWAYS activate whenever the user says "wrap up", "Wrap Up", "wrap-up",
   "let's wrap up", or includes wrapping up as part of a sentence or multi-step
-  request (e.g., "update that document with feedback and then wrap up"), or
-  asks to end a coding/planning session or save state—in any repo or thread,
-  even if Command and Control or project management is not mentioned. After
-  finishing any preceding work in the message, runs repo hygiene (docs and
-  AGENTS.md updates, archiving completed proposals, branching/committing/pushing
-  to Forgejo or GitHub) and reports structured project state into Command and
-  Control (cc.boushley.cc) via MCP—including resolving any attention items
-  associated with the current thread.
+  request (e.g., "update that document with feedback and then wrap up").
 ---
 
 # Session Wrap-Up
@@ -21,17 +14,33 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 
 ---
 
-## 1. Repo Hygiene & Git Push (When Working in a Local Git Repo)
+## 1. Repo Hygiene & Git Finish (When Working in a Local Git Repo)
 
 1. **Keep technical truth next to the code:**
    - If the session produced durable technical decisions, update the repo's `AGENTS.md` or `docs/`.
    - If a proposal under `docs/proposals/` is now implemented or complete, mark its status as implemented and move it to `docs/archive/` (updating any intra-repo references) so `docs/proposals/` stays reserved for active proposals.
    - If the session changed homelab infrastructure, services, IPs/ports, or runbooks, route those updates via the `homelab-docs` skill if not already recorded.
-2. **Commit and push outstanding local work:**
-   - Inspect `git status` and the current branch (avoid staging secrets, credentials, or unrelated untracked files).
-   - **Branch choice:** If on the repo's default branch (e.g. `main`/`master`) and the work is clearly incomplete or non-functional (broken build/tests, partial implementation, rough WIP), create and switch to a descriptive branch before committing. Otherwise, commit directly to the active branch.
-   - Commit any outstanding local changes with a clear message (and include any already-committed unpushed work in the push).
-   - **Remote choice:** Inspect `git remote -v` and prefer the Forgejo server remote (`forgejo.boushley.cc`) if one exists; otherwise push to the GitHub remote (`github.com`). Push the active branch (setting upstream with `-u` for new branches). If no remote is configured, note that in the wrap-up summary.
+2. **Determine the repo's workflow and remote:**
+   - Inspect `git status`, `git branch`, `git worktree list`, and `git remote -v`.
+   - **Remote choice:** Prefer the Forgejo remote (`forgejo.boushley.cc`) if one exists; otherwise use the repo's default remote (e.g. `origin` / GitHub). If no remote is configured, commit locally and note that in the wrap-up summary.
+   - **Workflow choice:** Follow whatever practice fits the repository (explicit branching/PR rules in `AGENTS.md` or repo docs always take precedence):
+     - **Personal Forgejo project (`forgejo.boushley.cc`):** Single default branch (`main`/`master`), no PR flow. Worktrees and topic branches are for iteration; completed work lands on the default branch during wrap-up.
+     - **Shared, collaborative, or PR-based project** (work repos, multi-contributor repos, non-Forgejo repos unless explicitly solo single-branch, or any branch with an existing PR): Feature-branch flow. Push code on its branch, never auto-merge into the default branch, and leave PR management (`file-pr`, `babysit-pr`) to explicit user request—not wrap-up.
+3. **Commit and finish according to the workflow:**
+   - Stage intentional changes only (avoid secrets, credentials, or unrelated untracked files), ensure you are on the right branch for the workflow below, and commit with a clear message.
+   - **On personal Forgejo projects (single-branch flow):**
+     - **Work is complete:** Land it on the default branch (`main`/`master`) on Forgejo.
+       - Stay in your current checkout/worktree—never remove the active worktree out from under the running session.
+       - Fetch the Forgejo remote and integrate `<forge>/<default>` into your current branch (`git rebase <forge>/<default>`, or merge if rebasing is messy), resolving any conflicts and re-running verification inside the worktree if new commits came in.
+       - Push directly to the remote default branch (`git push <forge> HEAD:<default>`, never `--force`). If the push is rejected as non-fast-forward because another session just landed commits, re-fetch, re-integrate, re-verify, and retry.
+       - **Best-effort primary checkout sync:** After the push succeeds, if `git worktree list` shows `<default>` checked out in another worktree (e.g. the primary repo folder) and that checkout is completely clean, fast-forward it (`git -C <main-checkout> pull --ff-only <forge> <default>`). If it is dirty or busy, leave it untouched and note that in the summary.
+       - **Branch hygiene:** Do not push a throwaway topic branch once its commits are on `<default>` (if it was previously pushed as WIP, delete the remote topic branch after landing).
+       - **If blocked** (non-trivial merge conflict or failing checks after integrating `<forge>/<default>`): Abort the rebase/merge, leave `<default>` untouched, push the feature branch as a backup, and report the blocker clearly.
+     - **Work is incomplete / WIP** (broken build/tests, partial implementation, rough WIP): Keep it off the default branch (branch off first if currently on `main`/`master`), push that branch (`-u`) to Forgejo, and note it is WIP.
+   - **On shared, collaborative, or PR-based projects:**
+     - Keep work on a feature/topic branch (branch off first if currently on the default branch).
+     - Push the active branch (`-u` for new branches) so all work is backed up remotely.
+     - **Do not create, update, or merge PRs during wrap-up**—PR management is done only on explicit request.
 
 ---
 
@@ -65,7 +74,7 @@ Call `cc_report_run` to log the session run, refresh the project save state, and
     - Single commit → link the commit (`.../commit/<sha>`).
     - Multiple commits for one logical change → link the compare range (`.../compare/<before>...<after>`).
     - Separate logical or cross-repo changes (e.g., app + `homelab`) → use separate linked phrases.
-    - Unfinished WIP on a non-default branch → link the branch (`.../src/branch/<branch>` on Forgejo, `.../tree/<branch>` on GitHub) and note it is WIP.
+    - Pushed to a non-default branch (unfinished WIP or awaiting PR) → link the branch (`.../src/branch/<branch>` on Forgejo, `.../tree/<branch>` on GitHub) and note its state.
 - **`projectSummary`:** Refreshed "Where We Left Off" save state for the project:
   - If `project.lastTouchedAt` is already today (local date), keep today's earlier bullet(s) and add one short bullet for this session (leading `- ` per bullet).
   - If today is a new day, replace `projectSummary` with today's outcome line(s).
@@ -87,5 +96,5 @@ If no `cc_*` MCP tools are attached in the current harness (for example, on an u
 ## 3. Wrap-Up Summary
 
 Report concisely:
-- Repo updates (docs/archived proposals, commit, branch, and remote pushed—or note if no repo/remote applied).
+- Repo updates (docs/archived proposals, commit, whether work landed on the default branch or was pushed to a feature branch, and remote pushed—or note if no repo/remote applied or if a merge blocker kept it on a branch).
 - Command and Control report logged (`cc_report_run`), updated project save state/next steps, and any attention items raised or resolved.
