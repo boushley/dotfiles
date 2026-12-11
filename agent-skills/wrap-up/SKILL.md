@@ -9,7 +9,8 @@ description: >-
   finishing any preceding work in the message, runs repo hygiene (docs and
   AGENTS.md updates, archiving completed proposals, branching/committing/pushing
   to Forgejo or GitHub) and reports structured project state into Command and
-  Control (cc.boushley.cc) via MCP.
+  Control (cc.boushley.cc) via MCP—including resolving any attention items
+  associated with the current thread.
 ---
 
 # Session Wrap-Up
@@ -41,15 +42,20 @@ Command and Control (`https://cc.boushley.cc`) is the canonical home for structu
 ### Identify & Inspect the Project
 
 1. **Match the project:** Call `cc_get_project` with the expected slug (or `cc_list_projects` to find it by `repoPath`/`repoUrl`/name).
-   - `cc_get_project` returns the current `summary`, `lastTouchedAt`, `nextSteps`, `backlogNotes`, and active `attention` items.
+   - `cc_get_project` returns the current `summary`, `lastTouchedAt`, `nextSteps`, `backlogNotes`, active `attention` items (`open`, `dispatched`, `snoozed`), and `recentRuns` (including `attentionItemId` and `t3ThreadId` for dispatched threads).
 2. **Register if new:** If the session is in a new active project (real code, deployed service, or explicit intent to track) that does not exist yet, create it with `cc_create_project` (`slug`, `name`, `status`, `primaryHostId`, `repoPath`, `repoUrl`, `docsPath`, `visionRef`, `appUrl`, `portainerStack`, `homelabHost`).
 3. **Sync changed metadata (if any):** If static project metadata changed (`repoUrl`, `repoPath`, `docsPath`, `appUrl`, `portainerStack`, `visionRef`, `homelabHost`, `hostRepoPaths`), call `cc_update_project`.
+4. **Find attention items associated with this thread:**
+   - Check `attention` and `recentRuns` from `cc_get_project` for any `open`, `dispatched`, or `snoozed` attention item tied to this thread (via `recentRuns[].attentionItemId`, `attention[].dispatchedRunId`, or matching topic/prompt) or otherwise resolved during the session.
+   - If the thread came from Command and Control or spanned projects and no matching item showed up under the matched project, also call `cc_list_attention` (`status: "active"`) so cross-project or dispatched items are not missed.
+   - Any associated attention item that was answered, decided, fixed, or superseded in this thread **must** be cleared in `cc_report_run`'s `resolveAttention` (or `cc_resolve_attention`).
 
 ### Report Session Outcome Atomically (`cc_report_run`)
 
 Call `cc_report_run` to log the session run, refresh the project save state, and update attention items in one atomic call:
 
 - **`projectId`:** Matched project slug.
+- **`runId`** *(optional)*: If this thread was dispatched by Command and Control and its matching `recentRuns` entry is still `running` or `waiting_input`, pass its `id` to update that run in place instead of creating a duplicate.
 - **`hostId`:** Current machine (`beefy` or `macbook`, if applicable).
 - **`status`:** `completed` (or `waiting_input` / `failed` if blocked or broken).
 - **`title`:** Short 3–7 word session title.
@@ -68,7 +74,7 @@ Call `cc_report_run` to log the session run, refresh the project save state, and
 - **`nextSteps`:** Refresh crisp, plain-English next steps across `low_energy`, `agent_delegatable`, and `deep_focus` (avoid code internals/flags/paths unless essential to act; include `suggestedPrompt` on `agent_delegatable` steps when a concrete T3 dispatch prompt is useful).
 - **`backlogNotes`:** Upcoming ideas or captured notes only—keep tight (~5–7 items max; never append dated changelog entries duplicating `projectSummary`). If a backlog grows beyond ~5–7 bullets, offer to graduate larger epics into the linked `visionRef` note or repo `docs/`.
 - **`raiseAttention`** *(when blocked on Aaron)*: If the session leaves a decision, review, or approval waiting on the user, include a concise `p1` (or `p0` if live/broken) attention item with `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
-- **`resolveAttention`** *(when clearing open items)*: If the session resolved any active attention item(s) returned by `cc_get_project`, pass `[{ id, status: "resolved", resolutionNote }]`.
+- **`resolveAttention`** *(required whenever an associated or active item was resolved)*: Clear every `open`, `dispatched`, or `snoozed` attention item tied to this thread or resolved during the session by passing `[{ id, status: "resolved", resolutionNote }]` (use `status: "dismissed"` if superseded or no longer applicable). Include a concise `resolutionNote` recording the decision or outcome. `resolveAttention` accepts item IDs from any project returned by `cc_get_project` or `cc_list_attention`.
 
 ### If Command and Control MCP Is Unavailable
 
