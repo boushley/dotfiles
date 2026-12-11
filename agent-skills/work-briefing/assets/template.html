@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>__BRIEFING_TITLE__</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --aa-color-canvas: #081310;
+    --aa-color-surface: #0e1b17;
+    --aa-color-surface-raised: #15241e;
+    --aa-color-surface-hover: #1a2d25;
+    --aa-color-surface-selected: #173426;
+    --aa-color-scrim: rgb(2 8 6 / 86%);
+    --aa-color-divider: #2b4139;
+    --aa-color-border-strong: #557368;
+    --aa-color-text: #e7f1ec;
+    --aa-color-text-muted: #93a89f;
+    --aa-color-text-disabled: #687a72;
+    --aa-color-action-fill: #4e9c70;
+    --aa-color-action-hover: #63ae83;
+    --aa-color-action-subtle: #173527;
+    --aa-color-on-action: #06110a;
+    --aa-color-focus-outer: #80c89b;
+    --aa-color-success-content: #76c985;
+    --aa-color-success-surface: #142d1c;
+    --aa-color-success-border: #4f9b61;
+    --aa-color-warning-content: #ddb963;
+    --aa-color-warning-surface: #302812;
+    --aa-color-warning-border: #9b7f3c;
+    --aa-color-danger-content: #ea7b7e;
+    --aa-color-danger-surface: #35191c;
+    --aa-color-danger-border: #b2555b;
+    --aa-color-info-content: #72a9dd;
+    --aa-color-info-surface: #14273a;
+    --aa-color-info-border: #4f83b4;
+    --aa-color-muted-surface: #13211c;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--aa-color-canvas);
+    color: var(--aa-color-text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  body {
+    margin: 0;
+    background: var(--aa-color-canvas);
+    color: var(--aa-color-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--aa-color-focus-outer); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  button:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--aa-color-focus-outer);
+    outline-offset: 2px;
+  }
+
+  .mono { font-family: var(--font-mono); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--aa-color-text-muted); }
+
+  /* Topbar — intentionally clean, zero meta-commentary or git-plumbing noise */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgb(8 19 16 / 94%);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--aa-color-divider);
+  }
+
+  .topbar__inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    background: var(--aa-color-action-subtle);
+    border: 1px solid var(--aa-color-action-fill);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--aa-color-success-content);
+  }
+
+  .brand__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .topnav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .topnav a {
+    font-size: 13px;
+    color: var(--aa-color-text-muted);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .topnav a:hover {
+    text-decoration: none;
+    color: var(--aa-color-text);
+    background: var(--aa-color-surface-raised);
+    border-color: var(--aa-color-divider);
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Canonical Deterministic Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    line-height: 1.5;
+  }
+
+  .badge--success {
+    color: var(--aa-color-success-content);
+    background: var(--aa-color-success-surface);
+    border-color: var(--aa-color-success-border);
+  }
+
+  .badge--warning {
+    color: var(--aa-color-warning-content);
+    background: var(--aa-color-warning-surface);
+    border-color: var(--aa-color-warning-border);
+  }
+
+  .badge--danger {
+    color: var(--aa-color-danger-content);
+    background: var(--aa-color-danger-surface);
+    border-color: var(--aa-color-danger-border);
+  }
+
+  .badge--info {
+    color: var(--aa-color-info-content);
+    background: var(--aa-color-info-surface);
+    border-color: var(--aa-color-info-border);
+  }
+
+  .badge--muted {
+    color: var(--aa-color-text-muted);
+    background: var(--aa-color-muted-surface);
+    border-color: var(--aa-color-divider);
+  }
+
+  /* Hero */
+  .hero-intro {
+    margin-bottom: 14px;
+  }
+
+  .hero-intro h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-intro p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--aa-color-text-muted);
+    max-width: 820px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .hero-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    padding: 16px;
+    background: var(--aa-color-surface);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 8px;
+    transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+  }
+
+  .hero-card:hover {
+    transform: translateY(-2px);
+    background: var(--aa-color-surface-raised);
+    border-color: var(--aa-color-border-strong);
+  }
+
+  .hero-card--danger { border-left: 3px solid var(--aa-color-danger-border); }
+  .hero-card--warning { border-left: 3px solid var(--aa-color-warning-border); }
+  .hero-card--success { border-left: 3px solid var(--aa-color-success-border); }
+  .hero-card--info { border-left: 3px solid var(--aa-color-info-border); }
+
+  .hero-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hero-card__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--aa-color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-card__jump {
+    font-size: 12px;
+    color: var(--aa-color-focus-outer);
+  }
+
+  .hero-card__value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .hero-card__value--danger { color: var(--aa-color-danger-content); }
+  .hero-card__value--warning { color: var(--aa-color-warning-content); }
+  .hero-card__value--success { color: var(--aa-color-success-content); }
+  .hero-card__value--info { color: var(--aa-color-info-content); }
+
+  .hero-card__sub {
+    font-size: 12.5px;
+    color: var(--aa-color-text-muted);
+  }
+
+  /* Section Cards */
+  .section {
+    background: var(--aa-color-surface);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 10px;
+    padding: 20px;
+    scroll-margin-top: 72px;
+    transition: box-shadow 250ms ease, border-color 250ms ease;
+  }
+
+  .section.pulse {
+    border-color: var(--aa-color-focus-outer);
+    box-shadow: 0 0 0 2px rgb(128 200 155 / 26%);
+  }
+
+  .section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .section__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .section__sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--aa-color-text-muted);
+  }
+
+  /* Scenario Explorer */
+  .scenario-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .scenario-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 6px;
+    background: var(--aa-color-surface-raised);
+    border: 1px solid var(--aa-color-divider);
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--aa-color-text-muted);
+    transition: all 120ms ease;
+  }
+
+  .scenario-tab:hover {
+    color: var(--aa-color-text);
+    background: var(--aa-color-surface-hover);
+  }
+
+  .scenario-tab[aria-selected="true"] {
+    color: var(--aa-color-text);
+    background: var(--aa-color-surface-selected);
+    border-color: var(--aa-color-action-fill);
+  }
+
+  .scenario-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--aa-color-surface-raised);
+    border: 1px solid var(--aa-color-divider);
+    margin-bottom: 14px;
+  }
+
+  .scenario-banner__text {
+    font-size: 13.5px;
+    color: var(--aa-color-text);
+  }
+
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .explorer-grid--no-shot {
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  }
+
+  @media (max-width: 980px) {
+    .explorer-grid { grid-template-columns: 1fr; }
+  }
+
+  .subpanel {
+    background: var(--aa-color-canvas);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .subpanel__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--aa-color-text-muted);
+    margin-bottom: 10px;
+  }
+
+  /* Minimalist SVG System Map */
+  .map-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .sys-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .map-edge {
+    fill: none;
+    stroke: var(--aa-color-divider);
+    stroke-width: 1.6;
+    opacity: 0.45;
+    transition: stroke 160ms ease, opacity 160ms ease, stroke-width 160ms ease;
+  }
+
+  .map-edge--live { stroke: var(--aa-color-success-border); stroke-width: 2.5; opacity: 1; }
+  .map-edge--caveated { stroke: var(--aa-color-warning-border); stroke-width: 2.5; opacity: 1; }
+  .map-edge--broken { stroke: var(--aa-color-danger-border); stroke-width: 2.6; opacity: 1; stroke-dasharray: 6 4; }
+  .map-edge--fallback { stroke: var(--aa-color-info-border); stroke-width: 2.2; opacity: 0.95; stroke-dasharray: 4 3; }
+
+  .map-node { cursor: pointer; }
+
+  .map-node rect {
+    fill: var(--aa-color-surface);
+    stroke: var(--aa-color-divider);
+    stroke-width: 1.4;
+    rx: 7;
+    transition: fill 140ms ease, stroke 140ms ease, stroke-width 140ms ease, opacity 140ms ease;
+  }
+
+  .map-node text {
+    fill: var(--aa-color-text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+
+  .map-node--dim rect { opacity: 0.45; }
+  .map-node--dim text { opacity: 0.55; }
+
+  .map-node--live rect { fill: var(--aa-color-success-surface); stroke: var(--aa-color-success-border); stroke-width: 1.8; }
+  .map-node--live text { fill: var(--aa-color-text); }
+
+  .map-node--caveated rect { fill: var(--aa-color-warning-surface); stroke: var(--aa-color-warning-border); stroke-width: 1.8; }
+  .map-node--caveated text { fill: var(--aa-color-text); }
+
+  .map-node--broken rect { fill: var(--aa-color-danger-surface); stroke: var(--aa-color-danger-border); stroke-width: 2; }
+  .map-node--broken text { fill: var(--aa-color-text); }
+
+  .map-node--selected rect {
+    stroke: var(--aa-color-focus-outer) !important;
+    stroke-width: 2.4 !important;
+    opacity: 1 !important;
+  }
+  .map-node--selected text { fill: var(--aa-color-text) !important; opacity: 1 !important; }
+
+  .map-node:hover rect { stroke: var(--aa-color-border-strong); opacity: 1; }
+  .map-node:hover text { fill: var(--aa-color-text); opacity: 1; }
+
+  /* Side Inspector */
+  .inspector {
+    background: var(--aa-color-canvas);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .inspector__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .inspector__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .inspector__role {
+    font-size: 13px;
+    color: var(--aa-color-text);
+    margin: 0;
+  }
+
+  .inspector__block {
+    border-top: 1px solid var(--aa-color-divider);
+    padding-top: 9px;
+    font-size: 12.5px;
+  }
+
+  .inspector__k {
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--aa-color-text-muted);
+    margin-bottom: 4px;
+  }
+
+  .inspector__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .file-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--aa-color-surface-raised);
+    border: 1px solid var(--aa-color-divider);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--aa-color-focus-outer);
+  }
+
+  .file-chip:hover {
+    background: var(--aa-color-surface-hover);
+    text-decoration: none;
+  }
+
+  /* Screenshot Pair + Beats */
+  .scenario-lower {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.55fr);
+    gap: 14px;
+    margin-top: 14px;
+    align-items: start;
+  }
+
+  .scenario-lower--beats-only {
+    grid-template-columns: 1fr;
+  }
+
+  @media (max-width: 980px) {
+    .scenario-lower { grid-template-columns: 1fr; }
+  }
+
+  .shot-trigger {
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--aa-color-surface);
+    display: block;
+    transition: border-color 140ms ease;
+  }
+
+  .shot-trigger:hover { border-color: var(--aa-color-focus-outer); }
+
+  .shot-trigger img {
+    display: block;
+    width: 100%;
+    max-height: 310px;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .shot-trigger--phone img {
+    max-height: 340px;
+    object-fit: contain;
+    background: #060e0b;
+  }
+
+  .shot-caption {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--aa-color-text-muted);
+  }
+
+  .beats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+  }
+
+  .beat-card {
+    background: var(--aa-color-surface);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 7px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .beat-card--live { border-top: 2px solid var(--aa-color-success-border); }
+  .beat-card--caveated { border-top: 2px solid var(--aa-color-warning-border); }
+  .beat-card--broken { border-top: 2px solid var(--aa-color-danger-border); }
+
+  .beat-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .beat-card__step {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--aa-color-text-muted);
+  }
+
+  .beat-card__title {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .beat-card__detail {
+    font-size: 12.5px;
+    color: var(--aa-color-text-muted);
+    margin: 0;
+  }
+
+  /* Vision Alignment */
+  .formula-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--aa-color-canvas);
+    border: 1px solid var(--aa-color-divider);
+    margin-bottom: 12px;
+  }
+
+  .alignment-bar {
+    flex: 1 1 260px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--aa-color-surface-raised);
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--aa-color-divider);
+  }
+
+  .alignment-bar__seg--aligned { background: var(--aa-color-success-border); }
+  .alignment-bar__seg--partial { background: var(--aa-color-warning-border); }
+  .alignment-bar__seg--gap { background: var(--aa-color-danger-border); }
+
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .filter-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 550;
+    background: var(--aa-color-surface-raised);
+    border: 1px solid var(--aa-color-divider);
+    color: var(--aa-color-text-muted);
+  }
+
+  .filter-btn[aria-pressed="true"] {
+    background: var(--aa-color-surface-selected);
+    border-color: var(--aa-color-action-fill);
+    color: var(--aa-color-text);
+  }
+
+  .vision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 10px;
+  }
+
+  .vision-card {
+    background: var(--aa-color-canvas);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 8px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .vision-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .vision-card__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .vision-card__body {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--aa-color-text-muted);
+  }
+
+  .vision-card__gap {
+    font-size: 12px;
+    color: var(--aa-color-warning-content);
+    padding-top: 6px;
+    border-top: 1px solid var(--aa-color-divider);
+  }
+
+  /* Conditional Closing Strip */
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--aa-color-text-muted);
+    margin-bottom: 12px;
+  }
+
+  .closing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .closing-item {
+    background: var(--aa-color-canvas);
+    border: 1px solid var(--aa-color-divider);
+    border-radius: 8px;
+    padding: 11px 14px;
+  }
+
+  .closing-item summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .closing-item summary::-webkit-details-marker { display: none; }
+
+  .closing-item__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .closing-item__body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--aa-color-divider);
+    font-size: 12.5px;
+    color: var(--aa-color-text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--aa-color-scrim);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox__dialog {
+    max-width: 1180px;
+    width: 100%;
+    background: var(--aa-color-surface);
+    border: 1px solid var(--aa-color-border-strong);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lightbox__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .lightbox__title { font-size: 14px; font-weight: 600; }
+
+  .lightbox__actions { display: flex; gap: 6px; }
+
+  .lightbox__btn {
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: var(--aa-color-surface-raised);
+    border: 1px solid var(--aa-color-divider);
+    font-size: 12px;
+  }
+
+  .lightbox__img-wrap {
+    text-align: center;
+    background: #060e0b;
+    border-radius: 6px;
+    padding: 8px;
+  }
+
+  .lightbox__img-wrap img {
+    max-width: 100%;
+    max-height: 700px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .lightbox__caption {
+    font-size: 12.5px;
+    color: var(--aa-color-text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="brand">
+      <div class="brand__mark" id="brand-mark"></div>
+      <h1 class="brand__title" id="brand-title"></h1>
+    </div>
+    <nav class="topnav" id="topnav" aria-label="Briefing sections"></nav>
+  </div>
+</header>
+
+<main class="container">
+  <section id="hero" aria-label="Verdict and key metrics">
+    <div class="hero-intro">
+      <h2 id="verdict-headline"></h2>
+      <p id="verdict-summary"></p>
+    </div>
+    <div class="hero-grid" id="hero-grid"></div>
+  </section>
+
+  <section class="section" id="scenario-explorer" aria-labelledby="scenario-heading">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title" id="scenario-heading">How It Works Across Your Workflows</h2>
+        <p class="section__sub">Pick a workflow to trace its active path, inspect live UI states, and see where reality holds or breaks. Click any component on the map for details.</p>
+      </div>
+    </div>
+    <div class="scenario-tabs" id="scenario-tabs" role="tablist"></div>
+    <div class="scenario-banner" id="scenario-banner"></div>
+
+    <div class="explorer-grid">
+      <div class="subpanel">
+        <div class="subpanel__label">
+          <span>System Map</span>
+          <span class="muted">Click any component to inspect</span>
+        </div>
+        <div class="map-wrap" id="map-wrap"></div>
+      </div>
+      <aside class="inspector" id="node-inspector" aria-live="polite"></aside>
+    </div>
+
+    <div class="scenario-lower" id="scenario-lower">
+      <div class="subpanel" id="screenshot-panel"></div>
+      <div class="subpanel">
+        <div class="subpanel__label">
+          <span>Step-by-Step Reality Check</span>
+          <span class="muted" id="beats-summary"></span>
+        </div>
+        <div class="beats-grid" id="beats-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="vision-alignment" aria-labelledby="vision-heading">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title" id="vision-heading"></h2>
+        <p class="section__sub" id="vision-sub"></p>
+      </div>
+    </div>
+    <div class="formula-box" id="vision-formula"></div>
+    <div class="filter-bar" id="vision-filters" role="group" aria-label="Filter requirements"></div>
+    <div class="vision-grid" id="vision-grid"></div>
+  </section>
+
+  <section class="section" id="closing-strip" aria-labelledby="closing-heading" style="display:none;">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title" id="closing-heading"></h2>
+        <p class="section__sub" id="closing-sub"></p>
+      </div>
+    </div>
+    <div class="legend-row" id="closing-legend"></div>
+    <div class="filter-bar" id="closing-filters" role="group" aria-label="Filter items"></div>
+    <div class="closing-list" id="closing-list"></div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+  <div class="lightbox__dialog">
+    <div class="lightbox__head">
+      <div class="lightbox__title" id="lightbox-title"></div>
+      <div class="lightbox__actions">
+        <button type="button" class="lightbox__btn" id="lb-prev">&larr; Prev</button>
+        <button type="button" class="lightbox__btn" id="lb-next">Next &rarr;</button>
+        <button type="button" class="lightbox__btn" id="lb-close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox__img-wrap">
+      <img id="lb-img" src="" alt="" />
+    </div>
+    <div class="lightbox__caption" id="lb-caption"></div>
+  </div>
+</div>
+
+<script>
+const DATA = __BRIEFING_DATA_JSON__;
+
+/* Single canonical enum -> semantic color map (color NEVER hand-authored per row) */
+const STATUS_META = {
+  live:     { cls: 'success', label: 'Works Live',    short: 'Live' },
+  caveated: { cls: 'warning', label: 'Caveated',      short: 'Caveated' },
+  broken:   { cls: 'danger',  label: 'Breaks Here',   short: 'Broken' },
+  aligned:  { cls: 'success', label: 'Aligned',       short: 'Aligned', weight: 1 },
+  partial:  { cls: 'warning', label: 'Partial',       short: 'Partial', weight: 0.5 },
+  gap:      { cls: 'danger',  label: 'Gap / Blocked', short: 'Gap',     weight: 0 },
+};
+
+const PRIORITY_META = {
+  P0: { cls: 'danger',  label: 'P0 · Blocker' },
+  P1: { cls: 'warning', label: 'P1 · Fix Before Ship' },
+  P2: { cls: 'info',    label: 'P2 · Follow-Up' },
+  P3: { cls: 'muted',   label: 'P3 · Polish' },
+};
+
+const TONE_CLASS = {
+  success: 'success',
+  warning: 'warning',
+  danger: 'danger',
+  info: 'info',
+  muted: 'muted',
+};
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function statusBadge(key, customText) {
+  const m = STATUS_META[key] || { cls: 'muted', label: key };
+  return `<span class="badge badge--${m.cls}" data-status-key="${esc(key)}">${esc(customText || m.label)}</span>`;
+}
+
+function priorityBadge(key) {
+  const m = PRIORITY_META[key] || { cls: 'muted', label: key };
+  return `<span class="badge badge--${m.cls}" data-priority-key="${esc(key)}">${esc(m.label)}</span>`;
+}
+
+function computeVisionStats(pillars) {
+  let aligned = 0, partial = 0, gap = 0;
+  for (const p of pillars) {
+    if (p.status === 'aligned') aligned++;
+    else if (p.status === 'partial') partial++;
+    else gap++;
+  }
+  const total = pillars.length || 1;
+  const score = aligned * 1 + partial * 0.5;
+  const pct = Math.round((score / total) * 100);
+  return { aligned, partial, gap, total: pillars.length, score, pct };
+}
+
+const visionStats = computeVisionStats(DATA.visionPillars || []);
+
+let activeScenarioId = DATA.scenarios[0]?.id || null;
+let selectedNodeId = DATA.systemMap.nodes[0]?.id || null;
+let visionFilter = 'all';
+let closingFilter = 'all';
+let lightboxIndex = 0;
+
+const galleryShots = DATA.scenarios
+  .filter((s) => s.screenshot && s.screenshot.dataUri)
+  .map((s) => ({
+    scenarioId: s.id,
+    title: s.screenshot.title || s.title,
+    caption: s.screenshot.caption || '',
+    dataUri: s.screenshot.dataUri,
+    isPhone: !!s.screenshot.isPhone,
+  }));
+
+function jumpTo(targetId, opts = {}) {
+  if (opts.scenarioId && DATA.scenarios.some((s) => s.id === opts.scenarioId)) {
+    activeScenarioId = opts.scenarioId;
+    renderScenarioExplorer();
+  }
+  if (opts.visionFilter) {
+    visionFilter = opts.visionFilter;
+    renderVisionSection();
+  }
+  if (opts.closingFilter) {
+    closingFilter = opts.closingFilter;
+    renderClosingSection();
+  }
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
+  setTimeout(() => el.classList.remove('pulse'), 1400);
+}
+
+/* Header & Nav */
+function renderHeader() {
+  document.getElementById('brand-mark').textContent = DATA.projectMark || DATA.projectName.slice(0, 2).toUpperCase();
+  document.getElementById('brand-title').textContent = DATA.projectName;
+
+  const navItems = [
+    { href: '#scenario-explorer', label: 'Workflows' },
+    { href: '#vision-alignment', label: 'Vision Alignment' },
+  ];
+  if (DATA.closingStrip && DATA.closingStrip.items && DATA.closingStrip.items.length > 0) {
+    navItems.push({ href: '#closing-strip', label: DATA.closingStrip.navLabel || DATA.closingStrip.title });
+  }
+  document.getElementById('topnav').innerHTML = navItems
+    .map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)
+    .join('');
+}
+
+/* Hero Strip */
+function renderHero() {
+  document.getElementById('verdict-headline').textContent = DATA.verdict.headline;
+  document.getElementById('verdict-summary').textContent = DATA.verdict.summary;
+
+  const grid = document.getElementById('hero-grid');
+  grid.innerHTML = DATA.heroMetrics.map((m, idx) => {
+    const tone = TONE_CLASS[m.tone] || 'info';
+    const valueText = m.autoVisionPct ? `${visionStats.pct}%` : m.value;
+    const subText = m.autoVisionPct
+      ? `${visionStats.aligned} aligned · ${visionStats.partial} partial · ${visionStats.gap} gap`
+      : m.detail;
+    return `
+      <button type="button" class="hero-card hero-card--${tone}" data-hero-idx="${idx}">
+        <div class="hero-card__top">
+          <span class="hero-card__label">${esc(m.label)}</span>
+          <span class="hero-card__jump" aria-hidden="true">↗</span>
+        </div>
+        <div class="hero-card__value hero-card__value--${tone} tabular">${esc(valueText)}</div>
+        <div class="hero-card__sub">${esc(subText)}</div>
+      </button>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.hero-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = DATA.heroMetrics[Number(btn.dataset.heroIdx)];
+      jumpTo(m.targetId, {
+        scenarioId: m.targetScenarioId,
+        visionFilter: m.targetVisionFilter,
+        closingFilter: m.targetClosingFilter,
+      });
+    });
+  });
+}
+
+/* Minimalist Data-Driven SVG System Map */
+function buildSystemSvg(scenario) {
+  const nodes = DATA.systemMap.nodes;
+  const edges = DATA.systemMap.edges;
+
+  const BOX_W = 144;
+  const BOX_H = 44;
+  const COL_GAP = 56;
+  const ROW_GAP = 48;
+  const PAD_X = 20;
+  const PAD_Y = 20;
+
+  const maxCol = Math.max(...nodes.map((n) => n.col), 0);
+  const maxRow = Math.max(...nodes.map((n) => n.row), 0);
+  const svgW = PAD_X * 2 + (maxCol + 1) * BOX_W + maxCol * COL_GAP;
+  const svgH = PAD_Y * 2 + (maxRow + 1) * BOX_H + maxRow * ROW_GAP;
+
+  const pos = new Map();
+  for (const n of nodes) {
+    const x = PAD_X + n.col * (BOX_W + COL_GAP);
+    const y = PAD_Y + n.row * (BOX_H + ROW_GAP);
+    pos.set(n.id, { x, y, cx: x + BOX_W / 2, cy: y + BOX_H / 2 });
+  }
+
+  const activeNodeMap = scenario.nodeStates || {};
+  const activeEdgeMap = scenario.edgeStates || {};
+  const hasScenarioHighlight = Object.keys(activeNodeMap).length > 0;
+
+  function edgePath(e) {
+    const a = pos.get(e.from);
+    const b = pos.get(e.to);
+    if (!a || !b) return '';
+    const dx = b.cx - a.cx;
+    const dy = b.cy - a.cy;
+
+    let x1, y1, x2, y2;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      const dir = dx >= 0 ? 1 : -1;
+      x1 = a.cx + dir * (BOX_W / 2);
+      y1 = a.cy;
+      x2 = b.cx - dir * (BOX_W / 2);
+      y2 = b.cy;
+      const mx = (x1 + x2) / 2;
+      return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+    } else {
+      const dir = dy >= 0 ? 1 : -1;
+      x1 = a.cx;
+      y1 = a.cy + dir * (BOX_H / 2);
+      x2 = b.cx;
+      y2 = b.cy - dir * (BOX_H / 2);
+      const my = (y1 + y2) / 2;
+      return `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+    }
+  }
+
+  const markerFor = (st) => {
+    if (st === 'live') return 'url(#arr-live)';
+    if (st === 'caveated') return 'url(#arr-caveated)';
+    if (st === 'broken') return 'url(#arr-broken)';
+    if (st === 'fallback') return 'url(#arr-fallback)';
+    return 'url(#arr-dim)';
+  };
+
+  const edgeSvg = edges.map((e) => {
+    const st = activeEdgeMap[e.id] || '';
+    const cls = st ? `map-edge map-edge--${st}` : 'map-edge';
+    return `<path class="${cls}" d="${edgePath(e)}" marker-end="${markerFor(st)}" />`;
+  }).join('');
+
+  const nodeSvg = nodes.map((n) => {
+    const p = pos.get(n.id);
+    const st = activeNodeMap[n.id];
+    const classes = ['map-node'];
+    if (st) classes.push(`map-node--${st}`);
+    else if (hasScenarioHighlight) classes.push('map-node--dim');
+    if (n.id === selectedNodeId) classes.push('map-node--selected');
+    return `
+      <g class="${classes.join(' ')}" data-node-id="${esc(n.id)}" role="button" tabindex="0" aria-label="Inspect ${esc(n.label)}">
+        <rect x="${p.x}" y="${p.y}" width="${BOX_W}" height="${BOX_H}"></rect>
+        <text x="${p.cx}" y="${p.cy}">${esc(n.label)}</text>
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <svg class="sys-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="System component map">
+      <defs>
+        <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b4139" />
+        </marker>
+        <marker id="arr-live" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f9b61" />
+        </marker>
+        <marker id="arr-caveated" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b7f3c" />
+        </marker>
+        <marker id="arr-broken" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b2555b" />
+        </marker>
+        <marker id="arr-fallback" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f83b4" />
+        </marker>
+      </defs>
+      <g>${edgeSvg}</g>
+      <g>${nodeSvg}</g>
+    </svg>
+  `;
+}
+
+function renderInspector() {
+  const node = DATA.systemMap.nodes.find((n) => n.id === selectedNodeId) || DATA.systemMap.nodes[0];
+  if (!node) return;
+  const filesHtml = (node.files || []).map((f) => {
+    const href = f.path.startsWith('file://') ? f.path : `file://${f.path}`;
+    return `<a class="file-chip" href="${esc(href)}">${esc(f.label)}</a>`;
+  }).join('');
+
+  document.getElementById('node-inspector').innerHTML = `
+    <div class="inspector__head">
+      <h3 class="inspector__title">${esc(node.label)}</h3>
+      ${statusBadge(node.status)}
+    </div>
+    <p class="inspector__role">${esc(node.owns)}</p>
+    ${node.reality ? `<div class="inspector__block"><div class="inspector__k">Verified Reality</div><div>${esc(node.reality)}</div></div>` : ''}
+    ${node.blastRadius ? `<div class="inspector__block"><div class="inspector__k">If This Fails / Blast Radius</div><div>${esc(node.blastRadius)}</div></div>` : ''}
+    ${filesHtml ? `<div class="inspector__block"><div class="inspector__k">Key Files</div><div class="inspector__files">${filesHtml}</div></div>` : ''}
+  `;
+}
+
+function renderScenarioExplorer() {
+  const scenario = DATA.scenarios.find((s) => s.id === activeScenarioId) || DATA.scenarios[0];
+  if (!scenario) return;
+
+  const tabsEl = document.getElementById('scenario-tabs');
+  tabsEl.innerHTML = DATA.scenarios.map((s) => `
+    <button type="button" class="scenario-tab" role="tab" aria-selected="${s.id === scenario.id}" data-scenario-id="${esc(s.id)}">
+      <span>${esc(s.title)}</span>
+      ${statusBadge(s.status, STATUS_META[s.status]?.short)}
+    </button>
+  `).join('');
+
+  tabsEl.querySelectorAll('.scenario-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeScenarioId = btn.dataset.scenarioId;
+      const next = DATA.scenarios.find((s) => s.id === activeScenarioId);
+      if (next && next.focusNodeId) selectedNodeId = next.focusNodeId;
+      renderScenarioExplorer();
+    });
+  });
+
+  document.getElementById('scenario-banner').innerHTML = `
+    <div class="scenario-banner__text">${esc(scenario.summary)}</div>
+    ${statusBadge(scenario.status)}
+  `;
+
+  const mapWrap = document.getElementById('map-wrap');
+  mapWrap.innerHTML = buildSystemSvg(scenario);
+  mapWrap.querySelectorAll('.map-node').forEach((g) => {
+    const activate = () => {
+      selectedNodeId = g.dataset.nodeId;
+      renderScenarioExplorer();
+    };
+    g.addEventListener('click', activate);
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        activate();
+      }
+    });
+  });
+
+  renderInspector();
+
+  const lowerEl = document.getElementById('scenario-lower');
+  const shotPanel = document.getElementById('screenshot-panel');
+  if (scenario.screenshot && scenario.screenshot.dataUri) {
+    lowerEl.classList.remove('scenario-lower--beats-only');
+    shotPanel.style.display = '';
+    const gIdx = galleryShots.findIndex((g) => g.scenarioId === scenario.id);
+    shotPanel.innerHTML = `
+      <div class="subpanel__label">
+        <span>Live State · ${esc(scenario.screenshot.title || scenario.title)}</span>
+        <span class="muted">Click to zoom</span>
+      </div>
+      <button type="button" class="shot-trigger ${scenario.screenshot.isPhone ? 'shot-trigger--phone' : ''}" id="open-shot-btn">
+        <img src="${scenario.screenshot.dataUri}" alt="${esc(scenario.screenshot.title || scenario.title)}" />
+      </button>
+      ${scenario.screenshot.caption ? `<div class="shot-caption">${esc(scenario.screenshot.caption)}</div>` : ''}
+    `;
+    document.getElementById('open-shot-btn')?.addEventListener('click', () => openLightbox(gIdx >= 0 ? gIdx : 0));
+  } else {
+    lowerEl.classList.add('scenario-lower--beats-only');
+    shotPanel.style.display = 'none';
+  }
+
+  const counts = { live: 0, caveated: 0, broken: 0 };
+  for (const b of scenario.beats) if (counts[b.status] !== undefined) counts[b.status]++;
+  document.getElementById('beats-summary').textContent =
+    `${counts.live} live · ${counts.caveated} caveated · ${counts.broken} broken`;
+
+  document.getElementById('beats-grid').innerHTML = scenario.beats.map((b, i) => `
+    <div class="beat-card beat-card--${esc(b.status)}">
+      <div class="beat-card__top">
+        <span class="beat-card__step">Step ${i + 1}</span>
+        ${statusBadge(b.status, STATUS_META[b.status]?.short)}
+      </div>
+      <h4 class="beat-card__title">${esc(b.title)}</h4>
+      <p class="beat-card__detail">${esc(b.detail)}</p>
+    </div>
+  `).join('');
+}
+
+/* Vision Alignment Section */
+function renderVisionSection() {
+  const pillars = DATA.visionPillars || [];
+  document.getElementById('vision-heading').textContent =
+    `Vision Alignment: ${visionStats.pct}% (${visionStats.score} / ${visionStats.total} Pillars)`;
+  document.getElementById('vision-sub').textContent = DATA.visionSourceNote || 'Measured against your stated project goals (Aligned = 1.0, Partial = 0.5, Gap = 0).';
+
+  const pAligned = visionStats.total ? (visionStats.aligned / visionStats.total) * 100 : 0;
+  const pPartial = visionStats.total ? (visionStats.partial / visionStats.total) * 100 : 0;
+  const pGap = visionStats.total ? (visionStats.gap / visionStats.total) * 100 : 0;
+
+  document.getElementById('vision-formula').innerHTML = `
+    <div class="mono tabular" style="font-size:12.5px;">
+      (${visionStats.aligned} × 1.0) + (${visionStats.partial} × 0.5) + (${visionStats.gap} × 0.0) = <strong>${visionStats.score} / ${visionStats.total}</strong> (${visionStats.pct}%)
+    </div>
+    <div class="alignment-bar" role="img" aria-label="Vision alignment bar">
+      <div class="alignment-bar__seg--aligned" style="width:${pAligned}%"></div>
+      <div class="alignment-bar__seg--partial" style="width:${pPartial}%"></div>
+      <div class="alignment-bar__seg--gap" style="width:${pGap}%"></div>
+    </div>
+  `;
+
+  const filterDefs = [
+    { key: 'all', label: `All (${visionStats.total})` },
+    { key: 'aligned', label: `Aligned (${visionStats.aligned})` },
+    { key: 'partial', label: `Partial (${visionStats.partial})` },
+    { key: 'gap', label: `Gap / Blocked (${visionStats.gap})` },
+  ];
+  const filtersEl = document.getElementById('vision-filters');
+  filtersEl.innerHTML = filterDefs.map((f) => `
+    <button type="button" class="filter-btn" aria-pressed="${visionFilter === f.key}" data-vfilter="${f.key}">${esc(f.label)}</button>
+  `).join('');
+  filtersEl.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      visionFilter = btn.dataset.vfilter;
+      renderVisionSection();
+    });
+  });
+
+  const shown = visionFilter === 'all' ? pillars : pillars.filter((p) => p.status === visionFilter);
+  document.getElementById('vision-grid').innerHTML = shown.map((p) => `
+    <div class="vision-card">
+      <div class="vision-card__head">
+        <h3 class="vision-card__title">${esc(p.title)}</h3>
+        ${statusBadge(p.status)}
+      </div>
+      <p class="vision-card__body">${esc(p.evidence)}</p>
+      ${p.gap ? `<div class="vision-card__gap">Gap: ${esc(p.gap)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+/* Conditional Closing Strip */
+function renderClosingSection() {
+  const strip = DATA.closingStrip;
+  const sec = document.getElementById('closing-strip');
+  if (!strip || !strip.items || strip.items.length === 0) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = '';
+  document.getElementById('closing-heading').textContent = strip.title;
+  document.getElementById('closing-sub').textContent = strip.subtitle || '';
+
+  const presentPriorities = ['P0', 'P1', 'P2', 'P3'].filter((k) => strip.items.some((i) => i.priority === k));
+  document.getElementById('closing-legend').innerHTML =
+    `<span>Priority colors:</span>` + presentPriorities.map((k) => priorityBadge(k)).join('');
+
+  const filterDefs = [{ key: 'all', label: `All (${strip.items.length})` }].concat(
+    presentPriorities.map((k) => ({
+      key: k,
+      label: `${k} (${strip.items.filter((i) => i.priority === k).length})`,
+    }))
+  );
+
+  const filtersEl = document.getElementById('closing-filters');
+  filtersEl.innerHTML = filterDefs.map((f) => `
+    <button type="button" class="filter-btn" aria-pressed="${closingFilter === f.key}" data-cfilter="${f.key}">${esc(f.label)}</button>
+  `).join('');
+  filtersEl.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      closingFilter = btn.dataset.cfilter;
+      renderClosingSection();
+    });
+  });
+
+  const shown = closingFilter === 'all' ? strip.items : strip.items.filter((i) => i.priority === closingFilter);
+  document.getElementById('closing-list').innerHTML = shown.map((item) => {
+    const files = (item.files || []).map((f) => {
+      const href = f.path.startsWith('file://') ? f.path : `file://${f.path}`;
+      return `<a class="file-chip" href="${esc(href)}">${esc(f.label)}</a>`;
+    }).join('');
+    return `
+      <details class="closing-item" ${item.priority === 'P0' ? 'open' : ''}>
+        <summary>
+          <span class="closing-item__left">
+            ${priorityBadge(item.priority)}
+            <span>${esc(item.title)}</span>
+          </span>
+          <span class="muted" style="font-size:12px;">Details ▾</span>
+        </summary>
+        <div class="closing-item__body">
+          <div>${esc(item.impact)}</div>
+          ${item.action ? `<div><strong>Next step:</strong> ${esc(item.action)}</div>` : ''}
+          ${files ? `<div class="inspector__files">${files}</div>` : ''}
+        </div>
+      </details>
+    `;
+  }).join('');
+}
+
+/* Lightbox */
+const lbEl = document.getElementById('lightbox');
+function openLightbox(idx) {
+  if (!galleryShots.length) return;
+  lightboxIndex = ((idx % galleryShots.length) + galleryShots.length) % galleryShots.length;
+  const s = galleryShots[lightboxIndex];
+  document.getElementById('lightbox-title').textContent = `${s.title} (${lightboxIndex + 1} / ${galleryShots.length})`;
+  document.getElementById('lb-img').src = s.dataUri;
+  document.getElementById('lb-img').alt = s.title;
+  document.getElementById('lb-caption').textContent = s.caption;
+  lbEl.classList.add('open');
+}
+function closeLightbox() { lbEl.classList.remove('open'); }
+
+document.getElementById('lb-prev').addEventListener('click', () => openLightbox(lightboxIndex - 1));
+document.getElementById('lb-next').addEventListener('click', () => openLightbox(lightboxIndex + 1));
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+lbEl.addEventListener('click', (e) => { if (e.target === lbEl) closeLightbox(); });
+document.addEventListener('keydown', (e) => {
+  if (!lbEl.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') openLightbox(lightboxIndex - 1);
+  if (e.key === 'ArrowRight') openLightbox(lightboxIndex + 1);
+});
+
+renderHeader();
+renderHero();
+renderScenarioExplorer();
+renderVisionSection();
+renderClosingSection();
+</script>
+</body>
+</html>
