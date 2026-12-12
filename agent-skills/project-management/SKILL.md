@@ -25,10 +25,10 @@ Before modifying vault files, read `$VAULT/AGENTS.md` and `$VAULT/97 - Metadata/
 ## Three-Layer Project Context
 
 - **Cockpit (`15 - Projects/Status/<project>.md`):** Short (~20–35 lines), plain-English save state (latest day's linked outcomes, crisp next steps, open decisions only—no project recaps, raw SHAs, or code internals; see `$VAULT/97 - Metadata/agents/project-management.md`).
-- **Vision & Big Backlog (`35 - Project Ideation/<Project>.md` or repo `docs/vision.md`):** Low-churn motivation, goals, and larger future epics, linked via `vision:` in frontmatter.
-- **Technical Specs (`<repo>/docs/` & `<repo>/AGENTS.md`):** Code-coupled architecture, specs, and implementation details, linked via `repo:` and `docs:`.
+- **Vision (`<repo>/VISION.md`):** Low-churn motivation, goals, and boundaries. Some projects still have theirs in `35 - Project Ideation/<Project>.md`, linked via `vision:` in frontmatter; ideas without a repo stay there.
+- **Project docs (`<repo>/docs/` & `<repo>/AGENTS.md`):** Architecture, runbook, decisions, and proposals, laid out as the `project-docs` skill describes.
 
-Keep `Status/<project>.md` concise; when its backlog grows beyond ~5–7 bullets, offer to graduate larger epics into the linked `vision` or `docs` home.
+Keep `Status/<project>.md` concise; when its backlog grows beyond ~5–7 bullets, offer to turn larger epics into proposals in the repo's `docs/proposals/`.
 
 ## Choose the Requested Mode
 
@@ -37,7 +37,7 @@ Keep `Status/<project>.md` concise; when its backlog grows beyond ~5–7 bullets
 | "Brief me", "what should I work on?", low-energy check-in | **Brief** |
 | "Sweep scratchpad", "triage", scheduled check-in run | **Sweep** |
 | "Scan projects", audit repos/homelab against `Status/` | **Scan** |
-| "Distill vision", "re-anchor me on X", review motivation/roadmap | **Vision** |
+| "Distill vision", "re-anchor me on X", review motivation | **Vision** |
 
 When a request combines modes (e.g. "sweep my scratchpad and brief me"), run **Sweep** first, then **Brief**.
 
@@ -65,7 +65,7 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
 1. **Sync-conflict guard:** If running unattended/scheduled, check `mtime` on `Scratchpad.md` and `Attention.md`. Skip modifying either file if edited within the last 15 minutes.
 2. **Process inline replies in `Attention.md`:**
    - Look for `> reply:` lines or checked option boxes under open check-in items.
-   - Apply the decision to the relevant `Status/<project>.md` (updating `last_touched` and removing any resolved `- [ ]` decision once captured in repo `docs/` or `vision`), execute any clearly authorized lightweight follow-up, and remove the resolved item from `Attention.md`.
+   - Apply the decision to the relevant `Status/<project>.md` (updating `last_touched` and removing any resolved `- [ ]` decision once captured in repo `docs/`), execute any clearly authorized lightweight follow-up, and remove the resolved item from `Attention.md`.
 3. **Triage `Scratchpad.md`:**
    - Read entries below the `---` divider.
    - Route each entry by intent:
@@ -86,11 +86,11 @@ Goal: process human input and refresh `Attention.md`. Suitable for both manual r
 
 ## Mode: Vision
 
-Goal: create or review the larger motivation, goals, and roadmap behind a project without cluttering its `Status/` card.
+Goal: create or review the motivation, goals, and boundaries behind a project. Follow the `project-docs` skill for what belongs in a vision.
 
-1. Follow the `vision:` link in `Status/<project>.md` (either a `35 - Project Ideation/` note or a repo `docs/vision.md`).
-2. To **distill** a new brief from a chat or scratchpad thoughts, draft it in `35 - Project Ideation/<Project>.md` (after confirming per `$VAULT/AGENTS.md` change authority) or `<repo>/docs/vision.md` and link it in `Status/<project>.md`.
-3. To **review / re-anchor**, compare the vision note against `Status/<project>.md` and report whether current next steps still align with what matters most.
+1. Read `VISION.md` in the project's repo. If there isn't one, follow the `vision:` link in `Status/<project>.md`.
+2. To **distill** a new brief from a chat or scratchpad thoughts, draft it and get Aaron's approval before saving it as `<repo>/VISION.md`. If the idea has no repo yet, use `35 - Project Ideation/<Project>.md` (after confirming per `$VAULT/AGENTS.md` change authority).
+3. To **review / re-anchor**, compare the vision against `Status/<project>.md` and report whether current next steps still align with what matters most.
 
 ---
 

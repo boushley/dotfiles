@@ -84,7 +84,7 @@ Pass this JSON to `node scripts/build-briefing.mjs --input /tmp/briefing.json --
       ]
     }
   ],
-  "visionSourceNote": "Measured against Obsidian 35 - Project Ideation/Command and Control.md.",
+  "visionSourceNote": "Measured against VISION.md.",
   "visionPillars": [
     {
       "title": "Quick Capture & Triage",

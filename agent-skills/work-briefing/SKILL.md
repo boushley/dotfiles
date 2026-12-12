@@ -22,7 +22,7 @@ Before investigating, infer (or briefly confirm if unclear) the project's stakes
 ## 2. Investigate Ground Truth (Read-Only on Repo & Vault)
 
 Never modify repo files, user vaults, or live databases while briefing.
-1. Read the project's vision / spec / `CONTEXT.md` / `AGENTS.md` if present.
+1. Read the project's `VISION.md`, `CONTEXT.md`, `AGENTS.md`, and any relevant proposal in `docs/proposals/` or `docs/archive/`, if present.
 2. Inspect what was built and identify **3–5 core real-world user workflows** ("day-in-the-life" journeys) — NOT backend/frontend silos.
 3. Verify reality empirically where safe:
    - Check external CLI/protocol seams against real installed binaries or live contracts (watch out for unit tests that mock away broken seams!).
