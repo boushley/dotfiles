@@ -31,5 +31,5 @@ require("default.hypr.toggles")
 o.window("org\\.omarchy\\.boushley\\.misc", {
   workspace = "special:scratchpad silent",
 })
-o.window("t3code", { workspace = "2 silent" })
+o.window("com\\.t3tools\\.T3Code", { workspace = "2 silent" })
 o.window("md\\.obsidian\\.Obsidian", { workspace = "3 silent" })
