@@ -40,15 +40,16 @@ for source in ${(k)files_to_link}; do
     link_if_absent "$source" "${files_to_link[$source]}"
 done
 
-# Link agent skills per-skill across all provider global skill directories so public
+# Link agent skills per-skill across provider global skill directories so public
 # dotfiles skills and private homelab skills coexist:
-# - ~/.agents/skills         (Codex, OpenCode, Cursor, etc. — Codex also reads ~/.codex/skills, so skip it to avoid duplicates)
-# - ~/.claude/skills         (Claude Code)
-# - ~/.gemini/config/skills  (Antigravity / T3 Code's Antigravity provider)
+# - ~/.agents/skills  (Codex, OpenCode, Cursor, etc. — Codex also reads ~/.codex/skills, so skip it to avoid duplicates)
+# - ~/.claude/skills  (Claude Code)
+# Antigravity (~/.gemini/config/) uses skills.json below instead of symlinks inside
+# ~/.gemini/config/skills/, because T3 Code's Antigravity provider symlinks config/skills
+# to ~/.gemini/config/skills and rejects read_file on per-skill symlinks escaping that tree.
 skill_targets=(
     "$HOME/.agents/skills"
     "$HOME/.claude/skills"
-    "$HOME/.gemini/config/skills"
 )
 
 HOMELAB_REPO_DIR="$HOME/projects/homelab"
@@ -106,6 +107,79 @@ for target_dir in "${skill_targets[@]}"; do
         done
     done
 done
+
+# Antigravity / T3 Code's Antigravity provider: register real skill roots in
+# ~/.gemini/config/skills.json and remove managed symlinks from ~/.gemini/config/skills
+# so discovered skill paths resolve directly without crossing nested symlinks.
+gemini_config_dir="$HOME/.gemini/config"
+gemini_skills_dir="$gemini_config_dir/skills"
+mkdir -p "$gemini_config_dir"
+
+if [[ -d "$gemini_skills_dir" ]]; then
+    for existing in "$gemini_skills_dir"/*(N@); do
+        link_target="$(readlink "$existing")"
+        if [[ ! -e "$existing" || "$link_target" == "$HOME/dotfiles/agent-skills/"* || "$link_target" == "$HOMELAB_REPO_DIR/skills/"* || "$link_target" == "$HOME/.agents/skills/"* ]]; then
+            echo "Removing Antigravity skill symlink $existing (managed via skills.json)"
+            rm "$existing"
+        fi
+    done
+fi
+
+# List canonical source repos first, plus any standalone (non-symlinked) skills
+# installed directly into ~/.agents/skills (such as neon-*) via include_only so
+# every discovered skill resolves to its direct, non-symlinked path.
+standalone_agent_skills=()
+if [[ -d "$HOME/.agents/skills" ]]; then
+    for skill_dir in "$HOME/.agents/skills"/*(N/); do
+        [[ -L "$skill_dir" ]] && continue
+        [[ -f "$skill_dir/SKILL.md" ]] || continue
+        skill_name="${skill_dir:t}"
+        (( ${excluded_skills[(Ie)$skill_name]} )) && continue
+        standalone_agent_skills+=("$skill_name")
+    done
+fi
+
+json_escape() {
+    local s="$1"
+    s="${s//\\/\\\\}"
+    s="${s//\"/\\\"}"
+    printf '%s' "$s"
+}
+
+json_string_array() {
+    local first=1 item
+    printf '['
+    for item in "$@"; do
+        (( first )) || printf ', '
+        first=0
+        printf '"%s"' "$(json_escape "$item")"
+    done
+    printf ']'
+}
+
+{
+    printf '{\n  "entries": [\n'
+    first_entry=1
+    for root in "${skill_roots[@]}"; do
+        [[ -d "$root" ]] || continue
+        (( first_entry )) || printf ',\n'
+        first_entry=0
+        printf '    {\n      "path": "%s"' "$(json_escape "$root")"
+        if (( ${#excluded_skills[@]} > 0 )); then
+            printf ',\n      "exclude": '
+            json_string_array "${excluded_skills[@]}"
+        fi
+        printf '\n    }'
+    done
+    if (( ${#standalone_agent_skills[@]} > 0 )); then
+        (( first_entry )) || printf ',\n'
+        first_entry=0
+        printf '    {\n      "path": "%s",\n      "include_only": ' "$(json_escape "$HOME/.agents/skills")"
+        json_string_array "${standalone_agent_skills[@]}"
+        printf '\n    }'
+    fi
+    printf '\n  ]\n}\n'
+} > "$gemini_config_dir/skills.json"
 
 # Files to create with content
 typeset -A files_to_create
