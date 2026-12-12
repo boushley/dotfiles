@@ -68,7 +68,7 @@ When finishing work on a homelab service, assume Aaron wants it deployed live un
      - **Safety guardrails:** Never delete persistent data, run destructive migrations, or change public network exposure without explicit user approval.
 4. **Verify the new build is live and healthy:**
    - Confirm the updated build/service is actually running and healthy—a webhook `200` or an already-healthy old container is not proof of deployment. Check the readiness/health endpoint (`appUrl` or host port), container image ID/restart time (via `scripts/publish.sh`, Docker, or Portainer API), or `systemctl --user is-active` and recent logs for systemd services.
-   - If deployment or verification fails, diagnose briefly (following `homelab-debugging` conventions) and fix if straightforward; otherwise stop, report the failure clearly, and reflect it in Command and Control (`status: "failed"` or `"waiting_input"`, plus a `p0`/`p1` `raiseAttention` item if the live service is impacted).
+   - If deployment or verification fails, diagnose briefly (following `homelab-debugging` conventions) and fix if straightforward; otherwise stop, report the failure clearly, and reflect it in Command and Control (`status: "failed"` or `"waiting_input"`, plus a `raiseAttention` item if the live service is impacted).
 
 ---
 
@@ -110,7 +110,7 @@ Call `cc_report_run` to log the session run, refresh the project save state, and
 - **`projectStatus`** *(optional)*: Update only if the project's lifecycle status changed (`active`, `maintenance`, `waiting`, `parked`, `archived`).
 - **`nextSteps`:** Refresh crisp, plain-English next steps across `low_energy`, `agent_delegatable`, and `deep_focus` (avoid code internals/flags/paths unless essential to act; include `suggestedPrompt` on `agent_delegatable` steps when a concrete T3 dispatch prompt is useful).
 - **`backlogNotes`:** Upcoming ideas or captured notes only—keep tight (~5–7 items max; never append dated changelog entries duplicating `projectSummary`). If a backlog grows beyond ~5–7 bullets, offer to graduate larger epics into the linked `visionRef` note or repo `docs/`.
-- **`raiseAttention`** *(when blocked on Aaron)*: If the session leaves a decision, review, or approval waiting on the user, include a concise `p1` (or `p0` if live/broken) attention item with `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
+- **`raiseAttention`** *(when blocked on Aaron)*: If the session leaves a decision, review, or approval waiting on the user, include a concise attention item with `priority` (`p1`–`p4`, per the guidelines in the tool schema), `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
 - **`resolveAttention`** *(required whenever an associated or active item was resolved)*: Clear every `open`, `dispatched`, or `snoozed` attention item tied to this thread or resolved during the session by passing `[{ id, status: "resolved", resolutionNote }]` (use `status: "dismissed"` if superseded or no longer applicable). Include a concise `resolutionNote` recording the decision or outcome. `resolveAttention` accepts item IDs from any project returned by `cc_get_project` or `cc_list_attention`.
 
 ### If Command and Control MCP Is Unavailable
