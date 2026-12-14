@@ -46,7 +46,7 @@ alias todo='nvim ~/Dropbox/documents/aaron/todos/todo.txt'
 
 # zsh profile editing
 alias ze='nvim ~/.zshrc'
-alias zr='source ~/.zshrc'
+alias zr='exec zsh'
 
 # Repo Analysis
 alias repo-age="git log --reverse --format='%cs %h %s' | head -1"

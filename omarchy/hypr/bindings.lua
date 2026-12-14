@@ -39,3 +39,51 @@ hl.unbind("SUPER + SLASH")
 hl.unbind("SUPER + ALT + SLASH")
 o.bind("SUPER + SLASH", "Monitor scaling up", "omarchy-display-scale-step next")
 o.bind("SUPER + ALT + SLASH", "Monitor scaling down", "omarchy-display-scale-step previous")
+
+-- Close a browser tab with SUPER+W; close the focused window elsewhere.
+local function has_tag(window, wanted)
+  for _, tag in ipairs(window.tags or {}) do
+    if tag:gsub("%*$", "") == wanted then
+      return true
+    end
+  end
+  return false
+end
+
+local function send_ctrl_w()
+  hl.dispatch(hl.dsp.send_key_state({
+    mods = "CTRL",
+    key = "W",
+    state = "down",
+  }))
+
+  hl.timer(function()
+    hl.dispatch(hl.dsp.send_key_state({
+      mods = "CTRL",
+      key = "W",
+      state = "up",
+    }))
+  end, { timeout = 50, type = "oneshot" })
+end
+
+hl.unbind("SUPER + W")
+
+o.bind("SUPER + W", "Close tab / window", function()
+  local window = hl.get_active_window()
+
+  if window and (
+    has_tag(window, "chromium-based-browser") or
+    has_tag(window, "firefox-based-browser")
+  ) then
+    send_ctrl_w()
+  else
+    hl.dispatch(hl.dsp.window.close())
+  end
+end)
+
+-- Dictation keys from before Alt + Space and Right Alt became the defaults.
+-- Remove these lines to give the keys back to applications.
+if o.dictation_installed and o.dictation_installed() then
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
+end

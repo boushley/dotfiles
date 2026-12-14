@@ -156,7 +156,7 @@ tmux_session misc
 tmux_window misc tiled
 tmux_pane "$HOME/projects"
 tmux_pane "$HOME/dotfiles"
-tmux_pane --focus "$HOME/projects" -- codex
+tmux_pane --focus "$HOME/projects" -- claude
 tmux_pane "$HOME/Downloads"
 
 tmux_window scratch tiled
