@@ -108,6 +108,13 @@ for target_dir in "${skill_targets[@]}"; do
     done
 done
 
+# The send-it skill reads this to choose its review and landing rules.
+workflow_profile="$HOME/.config/workflow/profile"
+if [[ ! -f "$workflow_profile" ]]; then
+    echo "No workflow profile set, so send-it will ask for one. To set it now:"
+    echo "  mkdir -p ${workflow_profile:h} && echo personal > $workflow_profile   # or: work"
+fi
+
 # Antigravity / T3 Code's Antigravity provider: register real skill roots in
 # ~/.gemini/config/skills.json and remove managed symlinks from ~/.gemini/config/skills
 # so discovered skill paths resolve directly without crossing nested symlinks.
