@@ -45,6 +45,12 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 
 ---
 
+### Hand off durable work
+
+Where Agent Tasks is configured, use the `agent-tasks` skill in each affected checkout. Run `tasks` and check this session's claims. Record landed work with `tasks done T42 --commit SHA`, use `tasks review T42 --pr URL` for an open PR, or record a result that lives entirely in Agent Tasks. Release each unfinished claim with a useful handoff. Leave other sessions' claims alone.
+
+Search before filing remaining agent work. Include enough context to start cold, link dependencies, and ask Aaron about blocking decisions with `tasks ask`. Keep outages and alerts in Command and Control. Skip one-session work. If the service is unreachable, report what still needs recording and continue the wrap-up.
+
 ## 2. Homelab Deployment Check (When Working on a Homelab Service)
 
 When finishing work on a homelab service, assume Aaron wants it deployed live unless there is a clear reason not to.
@@ -109,9 +115,9 @@ Call `cc_report_run` to log the session run, refresh the project save state, and
   - If today is a new day, replace `projectSummary` with today's outcome line(s).
   - Follow the same plain-English, linked-phrase style as `summary`.
 - **`projectStatus`** *(optional)*: Update only if the project's lifecycle status changed (`active`, `maintenance`, `waiting`, `parked`, `archived`).
-- **`nextSteps`:** Refresh crisp, plain-English next steps across `low_energy`, `agent_delegatable`, and `deep_focus` (avoid code internals/flags/paths unless essential to act; include `suggestedPrompt` on `agent_delegatable` steps when a concrete T3 dispatch prompt is useful).
+- **`nextSteps`:** Where Agent Tasks is configured, preserve existing steps until migration and avoid duplicating new tasks. Elsewhere, refresh crisp, plain-English next steps across `low_energy`, `agent_delegatable`, and `deep_focus` (avoid code internals/flags/paths unless essential to act; include `suggestedPrompt` on `agent_delegatable` steps when a concrete T3 dispatch prompt is useful).
 - **`backlogNotes`:** Upcoming ideas or captured notes only—keep tight (~5–7 items max; never append dated changelog entries duplicating `projectSummary`). If a backlog grows beyond ~5–7 bullets, offer to turn larger epics into proposals in the repo's `docs/proposals/`.
-- **`raiseAttention`** *(when blocked on Aaron)*: If the session leaves a decision, review, or approval waiting on the user, include a concise attention item with `priority` (`p1`–`p4`, per the guidelines in the tool schema), `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
+- **`raiseAttention`** *(when blocked on Aaron)*: Until automatic question sync is enabled, include the Agent Tasks ID for questions already filed so the answer can be recorded there. If the session leaves a decision, review, or approval waiting on the user, include a concise attention item with `priority` (`p1`–`p4`, per the guidelines in the tool schema), `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
 - **`resolveAttention`** *(required whenever an associated or active item was resolved)*: Clear every `open`, `dispatched`, or `snoozed` attention item tied to this thread or resolved during the session by passing `[{ id, status: "resolved", resolutionNote }]` (use `status: "dismissed"` if superseded or no longer applicable). Include a concise `resolutionNote` recording the decision or outcome. `resolveAttention` accepts item IDs from any project returned by `cc_get_project` or `cc_list_attention`.
 
 ### If Command and Control MCP Is Unavailable
