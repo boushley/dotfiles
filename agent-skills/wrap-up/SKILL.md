@@ -18,6 +18,7 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 
 1. **Keep technical truth next to the code:**
    - If the session changed the project, follow "Checking after a change" in the `project-docs` skill: did this work make anything in the architecture doc, runbook, `CONTEXT.md`, or README false? Fix what it did, in the same commit. Check only what the session touched.
+   - If one missing line in `AGENTS.md` or the runbook cost this session time, add it now instead of filing it as friction.
    - If a proposal is finished or an ADR was superseded, archive it as `project-docs` describes.
    - Never edit `VISION.md` as part of wrap-up. If the work pulled away from it, say so in the summary and raise an attention item.
    - If the session changed homelab infrastructure, services, IPs/ports, or runbooks, route those updates via the `homelab-docs` skill if not already recorded.
@@ -50,6 +51,23 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 Where Agent Tasks is configured, use the `agent-tasks` skill in each affected checkout. Run `tasks` and check this session's claims. Record landed work with `tasks done T42 --commit SHA`, use `tasks review T42 --pr URL` for an open PR, or record a result that lives entirely in Agent Tasks. Release each unfinished claim with a useful handoff. Leave other sessions' claims alone.
 
 Search before filing remaining agent work. Include enough context to start cold, link dependencies, and ask Aaron about blocking decisions with `tasks ask`. Keep outages and alerts in Command and Control. Skip one-session work. If the service is unreachable, report what still needs recording and continue the wrap-up.
+
+### File friction
+
+Ask what slowed this session down, broke, or kept you from verifying the work, and will do the same to the next session. Most sessions have nothing to file, so move on without mentioning it.
+
+File it only if you can state what it cost this session (time lost, retries, a check you couldn't run) and name a specific change that would fix it. "Tests are slow" doesn't qualify. "Every test run rebuilds the image, about 4 minutes; cache the dependency layer" does. File at most the two costliest.
+
+- **An agent can fix it:** `tasks add`. **Only Aaron can** (access, credentials, spending, a tradeoff): `tasks ask`, with what you couldn't verify, what you tried, and the narrowest access that would do.
+- File it in the project that owns the fix, using that checkout or `--project`. Start the title with `Friction:` and use `--priority low`, or `normal` if it kept you from verifying the work. Include the cost, the fix, and a finish line that can be measured, such as "under 1 minute, now 4".
+
+**Don't report the same thing twice.** First run `tasks list --match "friction:" --all` in that project and compare causes, not wording:
+
+- **Claimed or in review:** it's being fixed. Leave it alone.
+- **Open:** add a one-line note with this session's cost. If it already has two of those, raise a `low` task to `normal` instead. After that, leave it alone.
+- **Dropped, or Aaron said no:** it's settled. Leave it unless the reason given is no longer true.
+- **Done or answered:** that result is the new normal. File again only if it's clearly worse than the finish line or has a different cause, and link the old one with `--from`.
+- **You were working on a friction task:** don't file a follow-up for the same cause. If the finish line isn't worth reaching, record where it ended up and why that's good enough, then close it.
 
 ## 2. Homelab Deployment Check (When Working on a Homelab Service)
 
@@ -133,4 +151,5 @@ If no `cc_*` MCP tools are attached in the current harness (for example, on an u
 Report concisely:
 - Repo updates (docs corrected or archived, commit, whether work landed on the default branch or was pushed to a feature branch, and remote pushed—or note if no repo/remote applied or if a merge blocker kept it on a branch).
 - Homelab deployment (when applicable): deployed and verified (service/URL), skipped (already deployed, docs-only, WIP, opted out, or initial setup not yet done), or blocked/failed (with blocker).
+- Friction filed this session, one line each with its task ID. Leave this out if there was none.
 - Command and Control report logged (`cc_report_run`), updated project save state/next steps, and any attention items raised or resolved.
