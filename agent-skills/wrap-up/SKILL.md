@@ -8,7 +8,7 @@ description: >-
 
 # Session Wrap-Up
 
-Goal: leave the repo clean and pushed, ensure homelab services are deployed when applicable, and report structured project state into Command and Control (`https://cc.boushley.cc`) so the next re-entry is effortless.
+Goal: leave the repo clean and pushed, ensure homelab services are deployed when applicable, put what's left in Agent Tasks, and log the session in Command and Control (`https://cc.boushley.cc`) so the next re-entry is effortless.
 
 If the user's request includes other work before wrapping up (e.g., *"update that document with feedback and then wrap up"*), complete that work first so those changes are included in the repo hygiene, commit/push, homelab deployment, and status-report updates below.
 
@@ -20,7 +20,7 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
    - If the session changed the project, follow "Checking after a change" in the `project-docs` skill: did this work make anything in the architecture doc, runbook, `CONTEXT.md`, or README false? Fix what it did, in the same commit. Check only what the session touched.
    - If one missing line in `AGENTS.md` or the runbook cost this session time, add it now instead of filing it as friction.
    - If a proposal is finished or an ADR was superseded, archive it as `project-docs` describes.
-   - Never edit `VISION.md` as part of wrap-up. If the work pulled away from it, say so in the summary and raise an attention item.
+   - Never edit `VISION.md` as part of wrap-up. If the work pulled away from it, say so in the summary and ask Aaron with `tasks ask`.
    - If the session changed homelab infrastructure, services, IPs/ports, or runbooks, route those updates via the `homelab-docs` skill if not already recorded.
 2. **Determine the repo's workflow and remote:**
    - Inspect `git status`, `git branch`, `git worktree list`, and `git remote -v`.
@@ -46,11 +46,13 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
 
 ---
 
-### Hand off durable work
+## 2. Hand Off What's Left (Always)
 
 Where Agent Tasks is configured, use the `agent-tasks` skill in each affected checkout. Run `tasks` and check this session's claims. Record landed work with `tasks done T42 --commit SHA`, use `tasks review T42 --pr URL` for an open PR, or record a result that lives entirely in Agent Tasks. Release each unfinished claim with a useful handoff. Leave other sessions' claims alone.
 
-Search before filing remaining agent work. Include enough context to start cold, link dependencies, and ask Aaron about blocking decisions with `tasks ask`. Keep outages and alerts in Command and Control. Skip one-session work. If the service is unreachable, report what still needs recording and continue the wrap-up.
+Everything left over goes here: next steps, ideas worth keeping, and anything waiting on Aaron. Search before filing. Include enough context to start cold, link dependencies, and ask Aaron about decisions, reviews and approvals with `tasks ask`, blocking the work that depends on the answer. Skip one-session work. If the service is unreachable, report what still needs recording and continue the wrap-up.
+
+If Agent Tasks isn't configured on this machine, list what's left in the summary.
 
 ### File friction
 
@@ -69,7 +71,9 @@ File it only if you can state what it cost this session (time lost, retries, a c
 - **Done or answered:** that result is the new normal. File again only if it's clearly worse than the finish line or has a different cause, and link the old one with `--from`.
 - **You were working on a friction task:** don't file a follow-up for the same cause. If the finish line isn't worth reaching, record where it ended up and why that's good enough, then close it.
 
-## 2. Homelab Deployment Check (When Working on a Homelab Service)
+---
+
+## 3. Homelab Deployment Check (When Working on a Homelab Service)
 
 When finishing work on a homelab service, assume Aaron wants it deployed live unless there is a clear reason not to.
 
@@ -84,7 +88,7 @@ When finishing work on a homelab service, assume Aaron wants it deployed live un
      - Changes are strictly non-runtime (e.g., docs, `AGENTS.md`, proposals, or tests that do not affect the deployed artifact—if unsure, deploy).
      - Work is incomplete/WIP or blocked from landing on the default branch—never deploy broken WIP to a live homelab service.
      - The service has **never been deployed yet** (no existing Portainer stack, systemd unit, or proxy route): do not invent ports, create new stacks, or expose routes during wrap-up; note that initial deployment via `homelab-setup` is still needed.
-     - The current machine lacks deployment access (no Docker/Portainer/SSH access to the target host): note this clearly and record a next step in Command and Control.
+     - The current machine lacks deployment access (no Docker/Portainer/SSH access to the target host): note this clearly and file the deployment with `tasks add`.
 3. **Deploy using the project's established mechanism:**
    - Follow deployment instructions in the repo's `AGENTS.md` / `docs/` and `$HOMELAB_REPO/docs/architecture.md`:
      - **Portainer-managed container apps:** Run `./scripts/publish.sh` (builds for target arch, pushes `:latest` to `registry.boushley.cc`, triggers the Portainer webhook, and checks readiness). If the repo's Compose file changed, compare against the live Portainer stack definition before updating the stack through Portainer so intentional UI edits are preserved.
@@ -97,59 +101,32 @@ When finishing work on a homelab service, assume Aaron wants it deployed live un
 
 ---
 
-## 3. Project Status Report (Command and Control MCP)
+## 4. Project Status Report (Command and Control MCP)
 
-Command and Control (`https://cc.boushley.cc`) is the canonical home for structured project status, next steps, run history, and attention items. Do **not** edit Obsidian `15 - Projects/` cockpit files during wrap-up (Obsidian is for personal thinking and ideas that don't have a repo yet).
+Command and Control shows whether each project is active, where it was left, and which alerts are live. It reads next steps and questions from Agent Tasks, so never send it `nextSteps`, `backlogNotes`, or a decision as an attention item.
 
-### Identify & Inspect the Project
+1. **Match the project:** Call `cc_get_project` with the expected slug, or find it with `cc_list_projects` by `repoPath`, `repoUrl`, or name.
+   - If it's new and worth tracking (real code, a deployed service, or Aaron said to track it), create it with `cc_create_project`. Include `repoUrl`, which is how its tasks are matched. Set `visionRef` only if the vision is still an Obsidian note.
+   - If its repo, docs, URL, stack, or host changed, call `cc_update_project`.
+2. **Log the session** with one `cc_report_run` call:
+   - **`projectId`**, **`hostId`** (`beefy` or `macbook`), and **`status`**: `completed` if the session ended cleanly, even if it left tasks or questions behind. `failed` if it left something broken.
+   - **`runId`**: if Command and Control dispatched this thread and its entry in `recentRuns` is still `running` or `waiting_input`, pass that ID so the run is updated instead of duplicated.
+   - **`title`**: 3–7 words.
+   - **`summary`**: one plain-English line (~10–25 words) on what this session achieved. Don't re-describe the project or include ports, test counts, code internals, or bare SHAs. Say if a service was deployed, or why not. Link the phrase describing each change to its PR, commit, compare range, or (for unfinished work) branch on Forgejo or GitHub.
+   - **`projectSummary`**: where the project was left, in the same style. If `lastTouchedAt` is today, keep today's bullets and add one. Otherwise replace it with today's.
+   - **`projectStatus`**: only if it changed (`active`, `maintenance`, `waiting`, `parked`, `archived`).
+   - **`raiseAttention`**: only for something broken right now, such as a live service this session couldn't restore. Use `kind: "alert"`, a `priority` that follows the tool's guidelines, and a stable `dedupeKey` so it can be cleared.
+   - **`resolveAttention`**: clear any alert this session fixed, with a short `resolutionNote`.
 
-1. **Match the project:** Call `cc_get_project` with the expected slug (or `cc_list_projects` to find it by `repoPath`/`repoUrl`/name).
-   - `cc_get_project` returns the current `summary`, `lastTouchedAt`, `nextSteps`, `backlogNotes`, active `attention` items (`open`, `dispatched`, `snoozed`), and `recentRuns` (including `attentionItemId` and `t3ThreadId` for dispatched threads).
-2. **Register if new:** If the session is in a new active project (real code, deployed service, or explicit intent to track) that does not exist yet, create it with `cc_create_project` (`slug`, `name`, `status`, `primaryHostId`, `repoPath`, `repoUrl`, `docsPath`, `appUrl`, `portainerStack`, `homelabHost`). Its page reads `VISION.md` from the repo, so set `visionRef` only if the vision is still an Obsidian note.
-3. **Sync changed metadata (if any):** If static project metadata changed (`repoUrl`, `repoPath`, `docsPath`, `appUrl`, `portainerStack`, `visionRef`, `homelabHost`, `hostRepoPaths`), call `cc_update_project`.
-4. **Find attention items associated with this thread:**
-   - Check `attention` and `recentRuns` from `cc_get_project` for any `open`, `dispatched`, or `snoozed` attention item tied to this thread (via `recentRuns[].attentionItemId`, `attention[].dispatchedRunId`, or matching topic/prompt) or otherwise resolved during the session.
-   - If the thread came from Command and Control or spanned projects and no matching item showed up under the matched project, also call `cc_list_attention` (`status: "active"`) so cross-project or dispatched items are not missed.
-   - Any associated attention item that was answered, decided, fixed, or superseded in this thread **must** be cleared in `cc_report_run`'s `resolveAttention` (or `cc_resolve_attention`).
-
-### Report Session Outcome Atomically (`cc_report_run`)
-
-Call `cc_report_run` to log the session run, refresh the project save state, and update attention items in one atomic call:
-
-- **`projectId`:** Matched project slug.
-- **`runId`** *(optional)*: If this thread was dispatched by Command and Control and its matching `recentRuns` entry is still `running` or `waiting_input`, pass its `id` to update that run in place instead of creating a duplicate.
-- **`hostId`:** Current machine (`beefy` or `macbook`, if applicable).
-- **`status`:** `completed` (or `waiting_input` / `failed` if blocked or broken).
-- **`title`:** Short 3–7 word session title.
-- **`summary`:** One concise, outcome-level line for **this session** (~10–25 words, plain English). Never re-describe what the project is or dump ports, systemd units, test counts, code internals, or bare commit SHAs. Mention when a homelab service was deployed live (or if deployment was skipped/blocked).
-  - Link change phrases to the pushed Forgejo/GitHub web URL derived from `git remote -v`:
-    - Combined on a PR → link the PR (`.../pulls/<n>` on Forgejo, `.../pull/<n>` on GitHub).
-    - Single commit → link the commit (`.../commit/<sha>`).
-    - Multiple commits for one logical change → link the compare range (`.../compare/<before>...<after>`).
-    - Separate logical or cross-repo changes (e.g., app + `homelab`) → use separate linked phrases.
-    - Pushed to a non-default branch (unfinished WIP or awaiting PR) → link the branch (`.../src/branch/<branch>` on Forgejo, `.../tree/<branch>` on GitHub) and note its state.
-- **`projectSummary`:** Refreshed "Where We Left Off" save state for the project:
-  - If `project.lastTouchedAt` is already today (local date), keep today's earlier bullet(s) and add one short bullet for this session (leading `- ` per bullet).
-  - If today is a new day, replace `projectSummary` with today's outcome line(s).
-  - Follow the same plain-English, linked-phrase style as `summary`.
-- **`projectStatus`** *(optional)*: Update only if the project's lifecycle status changed (`active`, `maintenance`, `waiting`, `parked`, `archived`).
-- **`nextSteps`:** Where Agent Tasks is configured, preserve existing steps until migration and avoid duplicating new tasks. Elsewhere, refresh crisp, plain-English next steps across `low_energy`, `agent_delegatable`, and `deep_focus` (avoid code internals/flags/paths unless essential to act; include `suggestedPrompt` on `agent_delegatable` steps when a concrete T3 dispatch prompt is useful).
-- **`backlogNotes`:** Upcoming ideas or captured notes only—keep tight (~5–7 items max; never append dated changelog entries duplicating `projectSummary`). If a backlog grows beyond ~5–7 bullets, offer to turn larger epics into proposals in the repo's `docs/proposals/`.
-- **`raiseAttention`** *(when blocked on Aaron)*: Until automatic question sync is enabled, include the Agent Tasks ID for questions already filed so the answer can be recorded there. If the session leaves a decision, review, or approval waiting on the user, include a concise attention item with `priority` (`p1`–`p4`, per the guidelines in the tool schema), `kind`, `title`, `body`, optional `dedupeKey`, and optional `proposedAction` for one-tap T3 dispatch.
-- **`resolveAttention`** *(required whenever an associated or active item was resolved)*: Clear every `open`, `dispatched`, or `snoozed` attention item tied to this thread or resolved during the session by passing `[{ id, status: "resolved", resolutionNote }]` (use `status: "dismissed"` if superseded or no longer applicable). Include a concise `resolutionNote` recording the decision or outcome. `resolveAttention` accepts item IDs from any project returned by `cc_get_project` or `cc_list_attention`.
-
-### If Command and Control MCP Is Unavailable
-
-If no `cc_*` MCP tools are attached in the current harness (for example, on an unconfigured host):
-- If `CC_API_TOKEN` is set in the environment (or readable from `/home/boushley/data/command-and-control/api-token`), you may POST the same report payload directly to `https://cc.boushley.cc/api/agent/report` with `Authorization: Bearer $CC_API_TOKEN`.
-- Otherwise, do **not** silently fall back to editing Obsidian `15 - Projects/`—note clearly in the wrap-up summary that Command and Control MCP wasn't available on this host so the status report was skipped.
+**If no `cc_*` tools are attached:** POST the same payload to `https://cc.boushley.cc/api/agent/report` with `Authorization: Bearer $CC_API_TOKEN` if that variable is set or the token is readable at `/home/boushley/data/command-and-control/api-token`. Otherwise say in the summary that the status report was skipped.
 
 ---
 
-## 4. Wrap-Up Summary
+## 5. Wrap-Up Summary
 
 Report concisely:
 - Repo updates (docs corrected or archived, commit, whether work landed on the default branch or was pushed to a feature branch, and remote pushed—or note if no repo/remote applied or if a merge blocker kept it on a branch).
 - Homelab deployment (when applicable): deployed and verified (service/URL), skipped (already deployed, docs-only, WIP, opted out, or initial setup not yet done), or blocked/failed (with blocker).
 - Friction filed this session, one line each with its task ID. Leave this out if there was none.
-- Command and Control report logged (`cc_report_run`), updated project save state/next steps, and any attention items raised or resolved.
+- Tasks finished, released, or filed, and questions now waiting on Aaron, with their IDs.
+- Command and Control: session logged, and any alert raised or cleared.

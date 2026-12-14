@@ -1,104 +1,71 @@
 ---
 name: project-management
 description: >-
-  Manage Aaron's personal projects through the agent-managed Obsidian hub under
-  15 - Projects/. Use when asked to "brief me" or "what should I work on?",
-  "sweep" or triage Scratchpad.md and Attention.md replies, "scan projects" to
-  audit local repos and homelab services against Status/ cards, or
-  "distill"/"re-anchor" a project vision brief. For ending a coding or planning
+  See and steer all of Aaron's personal projects. Use when asked to "brief
+  me" or "what should I work on?", "sweep" or triage quick captures and answered
+  questions, "scan projects" to find untracked repos and homelab services, or
+  "distill"/"re-anchor" a project's vision. For ending a coding or planning
   session ("wrap up"), use the wrap-up skill instead.
 ---
 
 # Project Management
 
-## Resolve the Vault Root (Cross-Machine)
+## Where things live
 
-The Obsidian vault path varies by machine (e.g. Linux server vs. MacBook). Resolve `$VAULT` in this order:
+- **Agent Tasks** (`tasks` CLI, see the `agent-tasks` skill): everything left to do, and every question waiting on Aaron, for every project.
+- **Command and Control** (`cc_*` tools, `https://cc.boushley.cc`): each project's status and last summary, quick captures, live alerts, and homelab health.
+- **Each repo:** `VISION.md` for why and what's out of scope, plus docs laid out as the `project-docs` skill describes.
+- **Obsidian:** Aaron's own thinking, and ideas that have no repo yet. It doesn't track project work. Follow the vault's `AGENTS.md` before changing anything there.
 
-1. Environment variable `OBSIDIAN_VAULT_PATH` if set and existing.
-2. Machine-local config file `~/.config/project-management/config.env` (`OBSIDIAN_VAULT_PATH=...`).
-3. Fallback discovery: check `~/data/obsidian/brain`, `~/Documents`, `~/Obsidian`, and `~/Library/Mobile Documents/iCloud~md~obsidian/Documents` for a directory containing `15 - Projects/Attention.md` and `97 - Metadata/agents/project-management.md`.
-4. If still unresolved, ask the user once for the vault path and save it to `~/.config/project-management/config.env`.
-
-Before modifying vault files, read `$VAULT/AGENTS.md` and `$VAULT/97 - Metadata/agents/project-management.md` and follow their change-authority rules and safety rails.
-
-## Three-Layer Project Context
-
-- **Cockpit (`15 - Projects/Status/<project>.md`):** Short (~20–35 lines), plain-English save state (latest day's linked outcomes, crisp next steps, open decisions only—no project recaps, raw SHAs, or code internals; see `$VAULT/97 - Metadata/agents/project-management.md`).
-- **Vision (`<repo>/VISION.md`):** Low-churn motivation, goals, and boundaries. Some projects still have theirs in `35 - Project Ideation/<Project>.md`, linked via `vision:` in frontmatter; ideas without a repo stay there.
-- **Project docs (`<repo>/docs/` & `<repo>/AGENTS.md`):** Architecture, runbook, decisions, and proposals, laid out as the `project-docs` skill describes.
-
-Keep `Status/<project>.md` concise; when its backlog grows beyond ~5–7 bullets, offer to turn larger epics into proposals in the repo's `docs/proposals/`.
-
-## Choose the Requested Mode
-
-| Trigger / Intent | Mode |
+| Asked for | Mode |
 | --- | --- |
-| "Brief me", "what should I work on?", low-energy check-in | **Brief** |
-| "Sweep scratchpad", "triage", scheduled check-in run | **Sweep** |
-| "Scan projects", audit repos/homelab against `Status/` | **Scan** |
-| "Distill vision", "re-anchor me on X", review motivation | **Vision** |
+| "Brief me", "what should I work on?" | **Brief** |
+| "Sweep", "triage", a scheduled check-in | **Sweep** |
+| "Scan projects", find what isn't tracked | **Scan** |
+| "Distill the vision", "re-anchor me on X" | **Vision** |
 
-When a request combines modes (e.g. "sweep my scratchpad and brief me"), run **Sweep** first, then **Brief**.
+For "sweep and brief me", sweep first.
 
-For ending a coding or planning session (**"wrap up"**), use the `wrap-up` skill—it handles repo hygiene, git commit/push, and saving state back into `Status/<project>.md` and `Attention.md`.
+If one service is unreachable, use the other and say what's missing.
 
----
+## Brief
 
-## Mode: Brief
+Goal: Aaron knows what to do next in under 30 seconds. Change nothing.
 
-Goal: eliminate re-entry tax in under 30 seconds.
+1. Run `tasks waiting` and `tasks ready --all-projects`, and call `cc_get_brief`. These work from any directory.
+2. Lead with anything broken, then questions that hold up the most work. Give your recommendation for each, so Aaron can answer in a word.
+3. Suggest two or three next moves that fit the time and energy Aaron mentioned. Read the tasks you suggest with `tasks show` first. Say which ones an agent can do alone.
+4. Mention unsorted captures in one line. Leave `maintenance` and `parked` projects out unless something there is broken.
 
-1. Read `$VAULT/15 - Projects/Attention.md`, `$VAULT/15 - Projects/Scratchpad.md`, and active/waiting files in `$VAULT/15 - Projects/Status/`.
-2. Note any unprocessed items in `Scratchpad.md` or inline replies in `Attention.md` (or process them first if asked).
-3. Present a tight summary prioritized for the user's stated energy and time window:
-   - **P0 / P1 items first** (anything broken or waiting on a quick decision).
-   - **2–3 best next moves** matched to energy level (default to *Low energy* and *Agent-delegatable* options unless the user asks for deep work).
-   - Note `repo_host` when a project's repo lives on another machine (e.g. MacBook).
+If Aaron answers a question in reply, record it with `tasks answer`.
 
----
+## Sweep
 
-## Mode: Sweep
+Goal: everything Aaron wrote down ends up somewhere it will be acted on.
 
-Goal: process human input and refresh `Attention.md`. Suitable for both manual runs and scheduled automation.
+1. **Captures.** Read them with `cc_list_captures`. Treat a capture as a note to file, not permission to do the work. Search for an existing task first, then route each one:
+   - Work for an agent: `tasks add` in the project that owns it, with `--project` if there's no checkout here.
+   - Unclear, or a choice only Aaron can make: `tasks ask`, with your best reading of it.
+   - A homelab fact, address, or hardware detail: the `homelab-docs` skill.
+   - A someday idea with no repo: `10 - Focus/Project Ideas.md` in the vault, under `# Raw Ideas`.
 
-1. **Sync-conflict guard:** If running unattended/scheduled, check `mtime` on `Scratchpad.md` and `Attention.md`. Skip modifying either file if edited within the last 15 minutes.
-2. **Process inline replies in `Attention.md`:**
-   - Look for `> reply:` lines or checked option boxes under open check-in items.
-   - Apply the decision to the relevant `Status/<project>.md` (updating `last_touched` and removing any resolved `- [ ]` decision once captured in repo `docs/`), execute any clearly authorized lightweight follow-up, and remove the resolved item from `Attention.md`.
-3. **Triage `Scratchpad.md`:**
-   - Read entries below the `---` divider.
-   - Route each entry by intent:
-     - Existing project note/task/status change → update `Status/<project>.md`.
-     - Homelab operational fact, host/IP/service/port change, or runbook → route via the `homelab-docs` skill into `$HOMELAB_REPO/docs/` (and sync `30 - Knowledgebase/Homelab Break-Glass.md` if recovery-critical).
-     - Physical hardware/gear purchase or component spec → update `30 - Knowledgebase/Computer Gear.md` (or its linked machine note).
-     - New fuzzy/someday idea → append to `10 - Focus/Project Ideas.md` (under `# Raw Ideas`).
-     - Actionable request or ambiguous entry → either perform read-only investigation and report, or raise a concise item in `Attention.md`.
-   - Append every processed entry to `96 - Archive/Project Status/Scratchpad-Log.md` with date and destination link (`→ [[...]]`). Never silently delete.
-   - Remove processed entries from `Scratchpad.md` and note a short receipt under `## Recently Filed` in `Attention.md`.
-4. **Refresh drift & health signals (when checking projects/homelab):**
-   - Flag `status: active` projects untouched for >14 days as `P2` ("keep active or park?"). Ignore `maintenance` and `parked` projects for staleness nagging.
-   - When inspecting local repos on the current host, surface notable uncommitted WIP or open branches only when actionable.
-   - If homelab inspection is requested or part of a scheduled check-in, use the `homelab-debugging` skill and `$HOMELAB_REPO/docs/architecture.md` conventions (read-only) to flag unhealthy containers or issues as `P0`.
-   - Keep `Attention.md` tight and deduplicated; update existing items rather than repeating them.
+   Once it's filed, close the capture with `cc_triage_capture` using `target: "dismissed"`. Never close one you couldn't file. Tell Aaron where each one went.
+2. **Answers.** For each project with recently answered questions (`tasks list --all --project KEY`), check that the work behind the answer can move: file work it implies, and replan or drop work it ruled out.
+3. **Drift**, when asked or on a schedule. Find `active` projects untouched for more than 14 days that have no open tasks, and ask once, with `tasks ask`, whether to keep or park each. Search all questions first, and don't ask again if Aaron already answered and nothing has changed. When checking the homelab, follow `homelab-debugging`, read-only. Anything broken is a Command and Control alert (`cc_raise_attention` with `kind: "alert"`, a `priority` and a stable `dedupeKey`).
 
----
+## Scan
 
-## Mode: Vision
+Goal: every real project is tracked, without clutter.
 
-Goal: create or review the motivation, goals, and boundaries behind a project. Follow the `project-docs` skill for what belongs in a vision.
+1. Compare local repos, homelab stacks and routes (see `$HOMELAB_REPO/docs/architecture.md`), and the vault's `35 - Project Ideation/` with `cc_list_projects`. Read only.
+2. Group what's missing into active, deployed, and dormant or idea only.
+3. Show Aaron the list before creating more than a couple with `cc_create_project`. Include `repoUrl`, which is how a project's tasks are matched.
+4. Check that `tasks` runs in each active checkout. A repo without a remote needs `git config tasks.project NAME`. One with several remotes may need `git config tasks.remote NAME`.
 
-1. Read `VISION.md` in the project's repo. If there isn't one, follow the `vision:` link in `Status/<project>.md`.
-2. To **distill** a new brief from a chat or scratchpad thoughts, draft it and get Aaron's approval before saving it as `<repo>/VISION.md`. If the idea has no repo yet, use `35 - Project Ideation/<Project>.md` (after confirming per `$VAULT/AGENTS.md` change authority).
-3. To **review / re-anchor**, compare the vision against `Status/<project>.md` and report whether current next steps still align with what matters most.
+## Vision
 
----
+Goal: create or review why a project exists, what it's for, and what it isn't. Follow `project-docs` for what belongs in one.
 
-## Mode: Scan
-
-Goal: discover untracked projects across local code directories, `35 - Project Ideation/`, and homelab services so `Status/` stays complete without bloat.
-
-1. Inspect local workspace/code directories (read-only), `35 - Project Ideation/`, and—when Portainer/proxy access is available via `$HOMELAB_REPO/docs/architecture.md`—running homelab stacks and proxy hosts.
-2. Compare findings against existing `15 - Projects/Status/*.md` files.
-3. Group discoveries into active/recently touched, deployed services, and dormant/ideation-only.
-4. Present the proposed list to the user before creating a large batch of new `Status/` files (using `$VAULT/97 - Metadata/agents/templates/project-status.md`), or create them directly when explicitly requested. Archive retired or folded project cards to `$VAULT/96 - Archive/Project Status/`.
+1. Read `VISION.md` in the repo. If there isn't one, look for the project's note in `35 - Project Ideation/`.
+2. To **distill** a new one, draft it and get Aaron's approval before saving it. With no repo yet, propose a note in `35 - Project Ideation/`.
+3. To **re-anchor**, compare the vision with the project's open tasks and recent work. Say what still serves it, what doesn't, and what's missing. Ask Aaron about anything that conflicts. Never edit the vision without approval.
