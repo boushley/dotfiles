@@ -13,6 +13,8 @@ Read Aaron's request, the project vision and instructions, and inspect what's al
 
 Follow `send-it` for decision, review, and delivery boundaries. Check the workflow profile and repo rules before dispatch. Keep personal and work accounts, credentials, and context separate. Pass Aaron's limits and any production restrictions to every worker. Delegation grants no additional authority.
 
+**Carry Aaron's approval through delivery.** Check his request and answers when picking up or resuming work. An agent's task, note, or recommendation cannot narrow or expand what Aaron authorized. For example, if an agent wrote "show Aaron before landing" and Aaron approved the fixes, land and deploy after verification when the workflow allows it. Honor any limits Aaron set or explicitly adopted. Ask again only for a new decision that needs him or when a governing rule requires it.
+
 ## Plan and claim work
 
 - Use `agent-tasks` for durable work, dependencies, decisions, questions, and handoffs. Keep enough context for a fresh coordinator to recover the outcome, acceptance criteria, worker assignments, evidence, and remaining work.
