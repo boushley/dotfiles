@@ -83,6 +83,7 @@ echo "Installing Neovim, working directory ${TEMP_DIR}..."
 echo "Downloading from ${DOWNLOAD_URL}"
 curl --fail -Lo "${TEMP_DIR}/${APPIMAGE_FILENAME}" "$DOWNLOAD_URL"
 tar -zxf "${TEMP_DIR}/${APPIMAGE_FILENAME}" -C "${TEMP_DIR}"
+test -f "${TEMP_DIR}/${NEOVIM_DIR}/bin/nvim"
 test -x "${TEMP_DIR}/${NEOVIM_DIR}/bin/nvim"
 # Replace any previous install only after the download and extraction succeed.
 # A plain mv onto an existing /usr/local/nvim would nest the new version inside it.

@@ -12,7 +12,7 @@
 	pushup = !git push -u origin `git symbolic-ref --short HEAD`
 	what = log --left-right --cherry-pick --oneline --pretty=format:\"%C(yellow)%h %Cred%ad %Cblue%an%Cgreen%d %Creset%s\" --date=short
 	# Skips main, master, and branches checked out here or in another worktree.
-	remove-merged-branches = "!git for-each-ref --merged HEAD --format='%(if)%(worktreepath)%(then)%(else)%(refname:short)%(end)' refs/heads | grep -vxE 'main|master' | while IFS= read -r b; do [ -n \"$b\" ] && git branch -d -- \"$b\"; done; true"
+	remove-merged-branches = "!git for-each-ref --merged HEAD --format='%(if)%(worktreepath)%(then)%(else)%(refname:lstrip=2)%(end)' refs/heads | grep -vxE 'main|master' | { rc=0; while IFS= read -r b; do [ -z \"$b\" ] || git branch -d -- \"$b\" || rc=1; done; exit $rc; }"
 [core]
 	autocrlf = input
 	safecrlf = warn
