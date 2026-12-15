@@ -81,9 +81,12 @@ DOWNLOAD_URL="https://github.com/neovim/neovim/releases/latest/download/${APPIMA
 TEMP_DIR=$(mktemp -d)
 echo "Installing Neovim, working directory ${TEMP_DIR}..."
 echo "Downloading from ${DOWNLOAD_URL}"
-curl -Lo "${TEMP_DIR}/${APPIMAGE_FILENAME}" "$DOWNLOAD_URL"
+curl --fail -Lo "${TEMP_DIR}/${APPIMAGE_FILENAME}" "$DOWNLOAD_URL"
 tar -zxf "${TEMP_DIR}/${APPIMAGE_FILENAME}" -C "${TEMP_DIR}"
-# Switch to root to move to /usr/local
+test -x "${TEMP_DIR}/${NEOVIM_DIR}/bin/nvim"
+# Replace any previous install only after the download and extraction succeed.
+# A plain mv onto an existing /usr/local/nvim would nest the new version inside it.
+sudo rm -rf /usr/local/nvim
 sudo mv "${TEMP_DIR}/${NEOVIM_DIR}" /usr/local/nvim
 sudo ln -sf /usr/local/nvim/bin/nvim /usr/local/bin/nvim
 
