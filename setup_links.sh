@@ -40,14 +40,43 @@ for source in ${(k)files_to_link}; do
     link_if_absent "$source" "${files_to_link[$source]}"
 done
 
+# Collect Claude Code profile directories: the default ~/.claude, any existing
+# ~/.claude_* profiles, and any custom Claude homePath configured in T3 Code.
+mkdir -p "$HOME/.codex" "$HOME/.claude" "$HOME/.gemini/config"
+typeset -U claude_homes
+claude_homes=("$HOME/.claude")
+for claude_dir in "$HOME"/.claude_*(N/); do
+    if [[ -f "$claude_dir/settings.json" || -f "$claude_dir/.claude.json" ]]; then
+        claude_homes+=("${claude_dir%/}")
+    fi
+done
+t3_settings="$HOME/.t3/userdata/settings.json"
+if [[ -f "$t3_settings" ]] && command -v python3 >/dev/null 2>&1; then
+    while IFS= read -r claude_home; do
+        [[ -n "$claude_home" && -d "$claude_home" ]] && claude_homes+=("$claude_home")
+    done < <(python3 - "$t3_settings" <<'PY'
+import json, os, sys
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as f:
+        data = json.load(f)
+except Exception:
+    sys.exit(0)
+for inst in (data.get("providerInstances") or {}).values():
+    if not isinstance(inst, dict) or inst.get("driver") != "claudeAgent":
+        continue
+    home_path = (inst.get("config") or {}).get("homePath")
+    if isinstance(home_path, str) and home_path.strip():
+        print(os.path.normpath(os.path.expanduser(home_path.strip())))
+PY
+    )
+fi
+
 # One set of global instructions, including existing alternate Claude profiles
 # and T3's separate Antigravity config directories.
 agent_instructions="$HOME/dotfiles/agents/AGENTS.md"
-mkdir -p "$HOME/.codex" "$HOME/.claude" "$HOME/.gemini/config"
 link_if_absent "$agent_instructions" "$HOME/.codex/AGENTS.md"
-link_if_absent "$agent_instructions" "$HOME/.claude/CLAUDE.md"
-for settings in "$HOME"/.claude_*/settings.json(N.); do
-    link_if_absent "$agent_instructions" "${settings:h}/CLAUDE.md"
+for claude_home in "${claude_homes[@]}"; do
+    link_if_absent "$agent_instructions" "$claude_home/CLAUDE.md"
 done
 for config_dir in "$HOME/.gemini/config" "$HOME"/.t3/userdata/providers/antigravity/*/config(N/); do
     link_if_absent "$agent_instructions" "$config_dir/AGENTS.md"
@@ -56,14 +85,16 @@ done
 # Link agent skills per-skill across provider global skill directories so public
 # dotfiles skills and private homelab skills coexist:
 # - ~/.agents/skills  (Codex, OpenCode, Cursor, etc. — Codex also reads ~/.codex/skills, so skip it to avoid duplicates)
-# - ~/.claude/skills  (Claude Code)
+# - ~/.claude/skills and any alternate Claude profile's skills/ (Claude Code)
 # Antigravity (~/.gemini/config/) uses skills.json below instead of symlinks inside
 # ~/.gemini/config/skills/, because T3 Code's Antigravity provider symlinks config/skills
 # to ~/.gemini/config/skills and rejects read_file on per-skill symlinks escaping that tree.
 skill_targets=(
     "$HOME/.agents/skills"
-    "$HOME/.claude/skills"
 )
+for claude_home in "${claude_homes[@]}"; do
+    skill_targets+=("$claude_home/skills")
+done
 
 HOMELAB_REPO_DIR="$HOME/projects/homelab"
 if [[ -f "$HOME/.config/homelab/config.env" ]]; then
