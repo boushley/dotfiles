@@ -40,6 +40,19 @@ for source in ${(k)files_to_link}; do
     link_if_absent "$source" "${files_to_link[$source]}"
 done
 
+# One set of global instructions, including existing alternate Claude profiles
+# and T3's separate Antigravity config directories.
+agent_instructions="$HOME/dotfiles/agents/AGENTS.md"
+mkdir -p "$HOME/.codex" "$HOME/.claude" "$HOME/.gemini/config"
+link_if_absent "$agent_instructions" "$HOME/.codex/AGENTS.md"
+link_if_absent "$agent_instructions" "$HOME/.claude/CLAUDE.md"
+for settings in "$HOME"/.claude_*/settings.json(N.); do
+    link_if_absent "$agent_instructions" "${settings:h}/CLAUDE.md"
+done
+for config_dir in "$HOME/.gemini/config" "$HOME"/.t3/userdata/providers/antigravity/*/config(N/); do
+    link_if_absent "$agent_instructions" "$config_dir/AGENTS.md"
+done
+
 # Link agent skills per-skill across provider global skill directories so public
 # dotfiles skills and private homelab skills coexist:
 # - ~/.agents/skills  (Codex, OpenCode, Cursor, etc. — Codex also reads ~/.codex/skills, so skip it to avoid duplicates)
