@@ -52,4 +52,4 @@ Before closing a task, match each criterion to the observed result and its scope
 
 Exercise the combined outcome as Aaron would, up to the authorized delivery boundary. If a required check is missing, run it or leave the affected work open with a handoff. Stop at the agreed outcome without taking on the rest of the backlog.
 
-Report briefly what shipped or is ready for review, what you verified, any remaining limitations, consequential decisions, and anything still needing Aaron.
+Use `completion-report` once for the combined outcome. Keep worker details and decisions in Agent Tasks. Check review, validation and delivery across every part before using ✅. One unfinished part means the whole report goes without it.

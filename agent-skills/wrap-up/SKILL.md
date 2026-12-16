@@ -24,11 +24,13 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
    - If the session changed homelab infrastructure, services, IPs/ports, or runbooks, route those updates via the `homelab-docs` skill if not already recorded.
 2. **Determine the repo's workflow and remote:**
    - Inspect `git status`, `git branch`, `git worktree list`, and `git remote -v`.
+   - Read `~/.config/workflow/profile` as described in `send-it` under “Home or work”. A `work` profile always uses the PR workflow, even on Forgejo. Honor Aaron's limits and stricter repo rules.
    - **Remote choice:** Prefer the Forgejo remote (`forgejo.boushley.cc`) if one exists; otherwise use the repo's default remote (e.g. `origin` / GitHub). If no remote is configured, commit locally and note that in the wrap-up summary.
-   - **Workflow choice:** Follow whatever practice fits the repository (explicit branching/PR rules in `AGENTS.md` or repo docs always take precedence):
+   - **Workflow choice:**
      - **Personal Forgejo project (`forgejo.boushley.cc`):** Single default branch (`main`/`master`), no PR flow. Worktrees and topic branches are for iteration; completed work lands on the default branch during wrap-up.
-     - **Shared, collaborative, or PR-based project** (work repos, multi-contributor repos, non-Forgejo repos unless explicitly solo single-branch, or any branch with an existing PR): Feature-branch flow. Push code on its branch, never auto-merge into the default branch, and leave PR management (`file-pr`, `babysit-pr`) to explicit user request—not wrap-up.
+     - **Shared, collaborative, or PR-based project** (work repos, multi-contributor repos, non-Forgejo repos unless explicitly solo single-branch, or any branch with an existing PR): Use a feature branch. Never merge, enable auto-merge or queue the PR.
 3. **Commit and finish according to the workflow:**
+   - Keep the review and validation requirements of the workflow Aaron requested. When `send-it` applies, follow its §4. Wrap-up alone adds no review step.
    - Stage intentional changes only (avoid secrets, credentials, or unrelated untracked files), ensure you are on the right branch for the workflow below, and commit with a clear message.
    - **On personal Forgejo projects (single-branch flow):**
      - **Work is complete:** Land it on the default branch (`main`/`master`) on Forgejo.
@@ -41,8 +43,8 @@ If the user's request includes other work before wrapping up (e.g., *"update tha
      - **Work is incomplete / WIP** (broken build/tests, partial implementation, rough WIP): Keep it off the default branch (branch off first if currently on `main`/`master`), push that branch (`-u`) to Forgejo, and note it is WIP.
    - **On shared, collaborative, or PR-based projects:**
      - Keep work on a feature/topic branch (branch off first if currently on the default branch).
-     - Push the active branch (`-u` for new branches) so all work is backed up remotely.
-     - **Do not create, update, or merge PRs during wrap-up**—PR management is done only on explicit request.
+     - Push the active branch (`-u` for new branches). If Aaron requested PR delivery (including `send-it`), use the existing PR or open one with `file-pr` and follow `babysit-pr` through checks and review.
+     - Wrap-up alone doesn't authorize opening a PR. If there's no PR, report the branch push without a check.
 
 ---
 
@@ -52,7 +54,7 @@ Where Agent Tasks is configured, use the `agent-tasks` skill in each affected ch
 
 Everything left over goes here: next steps, ideas worth keeping, and anything waiting on Aaron. Search before filing. Include enough context to start cold, link dependencies, and ask Aaron about decisions, reviews and approvals with `tasks ask`, blocking the work that depends on the answer. Skip one-session work. If the service is unreachable, report what still needs recording and continue the wrap-up.
 
-If Agent Tasks isn't configured on this machine, list what's left in the summary.
+If Agent Tasks isn't configured on this machine, include outstanding blockers and urgent questions in the reply.
 
 ### File friction
 
@@ -75,14 +77,14 @@ File it only if you can state what it cost this session (time lost, retries, a c
 
 ## 3. Homelab Deployment Check (When Working on a Homelab Service)
 
-When finishing work on a homelab service, assume Aaron wants it deployed live unless there is a clear reason not to.
+Skip this section for work and PR-only workflows. When finishing personal work that lands directly on a homelab service's default branch, assume Aaron wants it deployed live unless there is a clear reason not to.
 
 1. **Determine whether the project is part of the homelab:**
    - Check repo signals (`scripts/publish.sh`, `deploy/*.service`, deployment notes in `AGENTS.md` / `docs/`, or being in `$HOMELAB_REPO`), Command and Control metadata (`portainerStack`, `homelabHost`, or a `*.boushley.cc` / `mcp.taild6981.ts.net` `appUrl` via `cc_get_project`), or `$HOMELAB_REPO/docs/services.md` / `$HOMELAB_REPO/proxy/routes.json`.
    - If the project is not part of the homelab, skip this section.
 2. **Decide whether to deploy now:**
    - **Deploy by default** whenever completed, runtime-affecting changes (application code, Dockerfile/Compose, runtime config, systemd unit, Caddy routes, or homelab infra) landed on the default branch and have not already been deployed and verified at the current commit. Wrapping up a homelab project is implicit authorization for routine redeployment of an existing service.
-   - **Skip deployment (and state why in the summary) only when:**
+   - **Skip deployment (and record why in Command and Control) only when:**
      - The user explicitly asked to hold off (e.g., *"wrap up, don't deploy yet"*).
      - The current landed commit was already deployed and verified during this session.
      - Changes are strictly non-runtime (e.g., docs, `AGENTS.md`, proposals, or tests that do not affect the deployed artifact—if unsure, deploy).
@@ -124,9 +126,4 @@ Command and Control shows whether each project is active, where it was left, and
 
 ## 5. Wrap-Up Summary
 
-Report concisely:
-- Repo updates (docs corrected or archived, commit, whether work landed on the default branch or was pushed to a feature branch, and remote pushed—or note if no repo/remote applied or if a merge blocker kept it on a branch).
-- Homelab deployment (when applicable): deployed and verified (service/URL), skipped (already deployed, docs-only, WIP, opted out, or initial setup not yet done), or blocked/failed (with blocker).
-- Friction filed this session, one line each with its task ID. Leave this out if there was none.
-- Tasks finished, released, or filed, and questions now waiting on Aaron, with their IDs.
-- Command and Control: session logged, and any alert raised or cleared.
+Use `completion-report` for the final reply. Keep routine git, deployment, task and session details in the records above. A completed session in Command and Control can still have outstanding work. If another skill owns the final reply, pass it the evidence and blockers so Aaron gets one report.

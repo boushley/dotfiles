@@ -5,7 +5,7 @@ description: Use when Aaron says "send it", "send-it", "sendit", "just send it",
 
 # Send It
 
-Aaron has said what he wants and is stepping away. Own it until it works, then tell him what you did and what you decided. The default is always to keep going.
+Aaron has said what he wants and is stepping away. Own it until it works, then tell him what changed. The default is always to keep going.
 
 "Send it" also accepts what's on the table. If you've been discussing a plan, treat your recommendations as approved and don't ask again.
 
@@ -34,7 +34,7 @@ Limits he states win, such as "don't deploy" or "stop at the preview". This cove
 
 **Two-way doors are yours.** Pick the sensible option and move on. This covers libraries, structure, naming, UI details, additive schema changes, new tasks, and routine deploys of existing homelab services. A big decision can still be a two-way door.
 
-**The final report is where decisions get recorded.** Don't write an ADR or add to his docs just because you decided something. Do that only when the reason matters long term and nobody could work it out later without it. `project-docs` has the test for an ADR, and most work won't produce one.
+**Record decisions in your working notes or the claimed task.** Don't write an ADR or add to his docs just because you decided something. Do that only when the reason matters long term and nobody could work it out later without it. `project-docs` has the test for an ADR, and most work won't produce one.
 
 **Stop for one-way doors and critical decisions:**
 
@@ -67,7 +67,6 @@ If the question doesn't block this work, file it with `tasks ask` and keep going
 - Make the smallest change that fully meets the finish line. File other things you find in Agent Tasks instead of fixing them here.
 - **Docs are part of the work.** Follow the `project-docs` skill. If the work needs a design, write it as a proposal and keep going without waiting for approval. Fix any doc your change makes false in the same commit.
 - "Send it" is his permission to use subagents. Use them when the work splits into independent pieces. You own the integration and landing.
-- Keep a running list of decisions for the report, in your own working notes or the claimed task, not in the repo.
 
 ## 4. Prove it
 
@@ -87,10 +86,4 @@ If you can't reach the finish line, land nothing half-working. Push it as a WIP 
 
 ## 6. Report
 
-Send one final message that covers the wrap-up too. He's reading it cold.
-
-1. **The result:** what he can do now, and whether it's live. Link to it. Include a screenshot if it's visual.
-2. **Decisions you made:** only the ones he might have made differently, each with the reason and what it takes to change.
-3. **What needs him:** questions, steps only he can do, and anything you couldn't verify. If there's nothing, say so.
-
-Leave out test counts, branch names, file lists, and the story of how you got there. He assumes the tests pass, so mention them only if they don't.
+Use `completion-report` for one final reply covering wrap-up too. Link the live result or the PR in the opening sentence. Include a screenshot for visual changes.
